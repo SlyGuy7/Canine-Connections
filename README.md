@@ -4,7 +4,7 @@
 
 Canine Connections is a full-stack dog adoption platform that connects prospective adopters with rescue dogs from partner shelters across the network. Users can browse available dogs, take a compatibility quiz to find their ideal match, submit adoption applications, message shelters directly, and track their journey in a personal journal — all for free.
 
-**🌐 Live site:** https://canineconnections.org
+**🌐 Live site:** https://slyguy7.github.io/Canine-Connections/
 
 ---
 
