@@ -3,6 +3,8 @@
 // sample data so the whole site can be explored, designed and demoed without any servers.
 // It is never included in a normal build (see messaging.js).
 
+import { isAdminPath } from "./auth";
+
 const PHOTO = "https://images.dog.ceo/breeds";
 
 const SHELTERS = [
@@ -200,7 +202,7 @@ const handlers = {
   "request.adoption.log.delete": ({ log_id }) => { state.logs = state.logs.filter(l => l.log_id !== log_id); return ok(); },
 
   "request.resources.list": () => ok({ resources: RESOURCES }),
-  "request.stories.list": ({ limit = 10 }) => ok({ stories: state.stories.filter(s => s.status === "approved" || window.location.pathname.startsWith("/admin")).slice(0, limit) }),
+  "request.stories.list": ({ limit = 10 }) => ok({ stories: state.stories.filter(s => s.status === "approved" || isAdminPath()).slice(0, limit) }),
   "request.stories.approve": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "approved"; return ok(); },
 
   "request.chat.sessions": () => ok({ sessions: state.chats.map(c => {

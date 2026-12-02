@@ -1,6 +1,7 @@
 // Vite build and dev-server configuration for the Canine Connections frontend.
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import process from 'node:process'
 
 // Splits the production bundle into named chunks so browsers can cache heavy libraries
 // (React, Leaflet, STOMP) independently from app code.
@@ -18,6 +19,10 @@ function chunkFor(id) {
 }
 
 export default defineConfig({
+  // URL prefix the site is served under: '/' normally; the GitHub Pages workflow sets
+  // BASE_PATH=/Canine-Connections/ because Pages serves project sites from a subpath.
+  base: process.env.BASE_PATH || '/',
+
   // Enables React JSX transform and fast-refresh during development.
   plugins: [react()],
 

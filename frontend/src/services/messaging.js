@@ -92,10 +92,10 @@ function redact(payload) {
 function handleExpiredSession() {
   if (isAdminPath()) {
     clearAdminSession();
-    window.location.assign("/admin");
+    window.location.assign(`${import.meta.env.BASE_URL}admin`);
   } else {
     clearUserSession();
-    window.location.assign("/landing");
+    window.location.assign(`${import.meta.env.BASE_URL}landing`);
   }
 }
 

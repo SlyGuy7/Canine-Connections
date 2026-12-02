@@ -102,7 +102,7 @@ const router = createBrowserRouter([
   { path: "/success-stories", element: <Layout><SuccessStories /></Layout> },
   // Catch-all: any unknown URL redirects to the landing page.
   { path: "*",          element: <Navigate to="/landing" replace /> },
-])
+], { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" })
 
 // Mounts React into the #root div. The provider order matters:
 //   ToastProvider — must be outermost so toasts can be triggered from anywhere.

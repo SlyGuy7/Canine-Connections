@@ -56,7 +56,10 @@ export function hasAdminSession() {
 }
 
 // Admin pages authenticate with the admin token; everything else with the user token.
+// The path is taken relative to the site's base URL, so this also works when hosted under a subpath.
 export function isAdminPath(pathname = window.location.pathname) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  if (base && pathname.startsWith(base)) pathname = pathname.slice(base.length) || "/";
   return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
