@@ -106,13 +106,13 @@ function ShelterCard({ shelter, navigate }) {
       <div style={{ height: "160px", background: "linear-gradient(135deg, #fdf6ef 0%, #f0ebe5 100%)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
         {shelter.logo_url
           ? <img src={shelter.logo_url} alt={shelter.name} style={{ maxHeight: "110px", maxWidth: "80%", objectFit: "contain" }} />
-          : <div style={{ width: "72px", height: "72px", borderRadius: "50%", background: "#d97706", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", fontWeight: "800", color: "white" }}>{initials}</div>
+          : <div style={{ width: "72px", height: "72px", borderRadius: "50%", background: "#a8662b", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", fontWeight: "800", color: "white" }}>{initials}</div>
         }
         {shelter.is_active === 0 && (
           <span style={{ position: "absolute", top: "12px", right: "12px", background: "var(--danger-soft)", color: "#dc2626", fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px" }}>Inactive</span>
         )}
         {shelter._distanceMiles != null && (
-          <span style={{ position: "absolute", top: "12px", left: "12px", background: "rgba(255,255,255,0.92)", color: "#d97706", fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px" }}>
+          <span style={{ position: "absolute", top: "12px", left: "12px", background: "rgba(255,255,255,0.92)", color: "#a8662b", fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px" }}>
             {shelter._distanceMiles.toFixed(1)} mi
           </span>
         )}
@@ -124,14 +124,14 @@ function ShelterCard({ shelter, navigate }) {
           {shelter.phone && <span style={{ fontSize: "13px", color: "var(--text-muted)" }}><Phone size={15} className="inline-icon" /> {shelter.phone}</span>}
           {shelter.email && <span style={{ fontSize: "13px", color: "var(--text-muted)", wordBreak: "break-all" }}><Mail size={15} className="inline-icon" /> {shelter.email}</span>}
           {shelter.website && (
-            <a href={shelter.website.startsWith("http") ? shelter.website : `https://${shelter.website}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ fontSize: "13px", color: "#d97706", fontWeight: "600", textDecoration: "none" }}>
+            <a href={shelter.website.startsWith("http") ? shelter.website : `https://${shelter.website}`} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ fontSize: "13px", color: "#a8662b", fontWeight: "600", textDecoration: "none" }}>
               <Globe size={15} className="inline-icon" /> Visit Website
             </a>
           )}
         </div>
         <div style={{ marginTop: "auto", display: "flex", gap: "10px" }}>
-          <button onClick={() => navigate(`/shelters/${shelter.shelter_id}`)} style={{ flex: 1, padding: "11px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}
-            onMouseEnter={e => e.currentTarget.style.background = "#b45309"} onMouseLeave={e => e.currentTarget.style.background = "#d97706"}>
+          <button onClick={() => navigate(`/shelters/${shelter.shelter_id}`)} style={{ flex: 1, padding: "11px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}
+            onMouseEnter={e => e.currentTarget.style.background = "#8a5526"} onMouseLeave={e => e.currentTarget.style.background = "#a8662b"}>
             View Details
           </button>
           <button onClick={() => navigate(`/browse-dogs?shelter_id=${shelter.shelter_id}`)} style={{ flex: 1, padding: "11px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card-bg)", color: "var(--text-primary)", fontWeight: "600", fontSize: "14px", cursor: "pointer" }}
@@ -243,7 +243,7 @@ export default function Shelters() {
           </div>
           <div style={{ display: "flex", background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "12px", overflow: "hidden" }}>
             {[{ mode: "grid", Icon: List, label: "Grid" }, { mode: "map", Icon: MapPin, label: "Map" }].map(({ mode, Icon, label }) => (
-              <button key={mode} onClick={() => setViewMode(mode)} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "10px 18px", border: "none", background: viewMode === mode ? "#d97706" : "transparent", color: viewMode === mode ? "white" : "rgba(255,255,255,0.6)", fontWeight: "600", fontSize: "14px", cursor: "pointer", transition: "all 0.15s" }}>
+              <button key={mode} onClick={() => setViewMode(mode)} style={{ display: "flex", alignItems: "center", gap: "6px", padding: "10px 18px", border: "none", background: viewMode === mode ? "#a8662b" : "transparent", color: viewMode === mode ? "white" : "rgba(255,255,255,0.6)", fontWeight: "600", fontSize: "14px", cursor: "pointer", transition: "all 0.15s" }}>
                 <Icon size={15} />{label}
               </button>
             ))}
@@ -286,7 +286,7 @@ export default function Shelters() {
           <button
             onClick={useMyLocation}
             disabled={locating}
-            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "9px 16px", borderRadius: "10px", border: "none", background: userLocation ? "var(--success-soft)" : "#d97706", color: userLocation ? "#166534" : "white", fontWeight: "600", fontSize: "13px", cursor: "pointer" }}
+            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "9px 16px", borderRadius: "10px", border: "none", background: userLocation ? "var(--success-soft)" : "#a8662b", color: userLocation ? "#166534" : "white", fontWeight: "600", fontSize: "13px", cursor: "pointer" }}
           >
             <Navigation size={14} />
             {locating ? "Locating…" : userLocation ? "Location set" : "Use my location"}
@@ -329,7 +329,7 @@ export default function Shelters() {
         <div style={{ borderRadius: "20px", overflow: "hidden", border: "1px solid var(--border)", marginBottom: "28px", height: "480px", position: "relative" }}>
           {geocoding && (
             <div style={{ position: "absolute", top: "16px", left: "50%", transform: "translateX(-50%)", zIndex: 1000, background: "var(--card-bg)", padding: "8px 20px", borderRadius: "20px", boxShadow: "0 4px 16px rgba(0,0,0,0.12)", fontSize: "13px", fontWeight: "600", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "8px" }}>
-              <div style={{ width: "12px", height: "12px", border: "2px solid #f3e8de", borderTopColor: "#d97706", borderRadius: "50%", animation: "spin 0.8s linear infinite", flexShrink: 0 }} />
+              <div style={{ width: "12px", height: "12px", border: "2px solid #f3e8de", borderTopColor: "#a8662b", borderRadius: "50%", animation: "spin 0.8s linear infinite", flexShrink: 0 }} />
               {geoShelters.length > 0 ? `Placed ${geoShelters.length} of ${shelters.length} shelters…` : "Locating shelters…"}
             </div>
           )}
@@ -347,8 +347,8 @@ export default function Shelters() {
                   <div style={{ minWidth: "160px" }}>
                     <strong style={{ fontSize: "14px", color: "var(--text-primary)" }}>{s.name}</strong>
                     {(s.city || s.state) && <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-muted)" }}><MapPin size={15} className="inline-icon" /> {[s.city, s.state].filter(Boolean).join(", ")}</p>}
-                    {s._distanceMiles != null && <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#d97706", fontWeight: "700" }}>{s._distanceMiles.toFixed(1)} miles away</p>}
-                    <button onClick={() => navigate(`/shelters/${s.shelter_id}`)} style={{ marginTop: "8px", padding: "6px 14px", borderRadius: "8px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "12px", cursor: "pointer", width: "100%" }}>View Details</button>
+                    {s._distanceMiles != null && <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#a8662b", fontWeight: "700" }}>{s._distanceMiles.toFixed(1)} miles away</p>}
+                    <button onClick={() => navigate(`/shelters/${s.shelter_id}`)} style={{ marginTop: "8px", padding: "6px 14px", borderRadius: "8px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "12px", cursor: "pointer", width: "100%" }}>View Details</button>
                   </div>
                 </Popup>
               </Marker>
@@ -385,7 +385,7 @@ export default function Shelters() {
                 </button>
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
                   <button key={p} onClick={() => setPage(p)}
-                    style={{ width: "36px", height: "36px", borderRadius: "10px", border: p === page ? "none" : "1px solid var(--border)", background: p === page ? "#d97706" : "var(--card-bg)", color: p === page ? "white" : "var(--text-primary)", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
+                    style={{ width: "36px", height: "36px", borderRadius: "10px", border: p === page ? "none" : "1px solid var(--border)", background: p === page ? "#a8662b" : "var(--card-bg)", color: p === page ? "white" : "var(--text-primary)", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
                     {p}
                   </button>
                 ))}

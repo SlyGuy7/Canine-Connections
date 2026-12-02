@@ -94,7 +94,7 @@ export default function Resources() {
               onClick={() => setActiveCategory(cat.value)}
               style={{
                 padding: "8px 18px", borderRadius: "20px", border: "none", cursor: "pointer", fontSize: "14px", fontWeight: "600",
-                background: activeCategory === cat.value ? "#d97706" : "#f5ede4",
+                background: activeCategory === cat.value ? "#a8662b" : "#f5ede4",
                 color: activeCategory === cat.value ? "white" : "#6f5848",
                 transition: "all 0.15s",
               }}
@@ -139,7 +139,7 @@ export default function Resources() {
                   <h2 style={{ margin: 0, color: "var(--text-primary)", fontSize: "18px", fontWeight: "700" }}>{catInfo?.label}</h2>
                   <button
                     onClick={() => setActiveCategory(cat)}
-                    style={{ background: "none", border: "none", color: "#b45309", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}
+                    style={{ background: "none", border: "none", color: "#8a5526", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}
                   >
                     View all
                   </button>
@@ -188,7 +188,7 @@ function ResourceCard({ resource }) {
           </p>
         )}
 
-        <span style={{ fontSize: "13px", color: "#b45309", fontWeight: "600" }}>
+        <span style={{ fontSize: "13px", color: "#8a5526", fontWeight: "600" }}>
           Read more →
         </span>
       </div>

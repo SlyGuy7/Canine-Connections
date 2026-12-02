@@ -67,7 +67,7 @@ export default function ForgotPassword({ switchToLogin }) {
           <button
             type="submit"
             disabled={loading}
-            style={{ width: "100%", padding: "13px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 10px 24px rgba(217,119,6,0.22)" }}
+            style={{ width: "100%", padding: "13px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 10px 24px rgba(168, 102, 43,0.22)" }}
           >
             {loading ? "Sending…" : "Send Reset Link"}
           </button>
@@ -77,7 +77,7 @@ export default function ForgotPassword({ switchToLogin }) {
       {switchToLogin && (
         <button
           onClick={switchToLogin}
-          style={{ background: "none", border: "none", color: "#d97706", cursor: "pointer", fontSize: "14px", fontWeight: "600", padding: 0, textAlign: "left" }}
+          style={{ background: "none", border: "none", color: "#a8662b", cursor: "pointer", fontSize: "14px", fontWeight: "600", padding: 0, textAlign: "left" }}
         >
           ← Back to Login
         </button>

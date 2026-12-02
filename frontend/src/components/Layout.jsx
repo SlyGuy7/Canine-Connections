@@ -62,7 +62,7 @@ function AppLayout({ children }) {
               <Menu size={20} />
             </button>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <div style={{ width: "28px", height: "28px", background: "#d97706", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <div style={{ width: "28px", height: "28px", background: "#a8662b", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 <PawPrint size={14} color="white" strokeWidth={2.5} />
               </div>
               <span style={{ fontSize: "15px", fontWeight: "800", color: "var(--text-primary)" }}>Canine Connections</span>

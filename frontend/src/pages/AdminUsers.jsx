@@ -11,14 +11,14 @@ const A = {
   bg:     '#0a0a0a',
   card:   '#111111',
   border: '#1a1a1a',
-  red:    '#d97706',
+  red:    '#a8662b',
   text:   '#f0f0f0',
   muted:  '#777777',
   subtle: '#444444',
 }
 
 // Deterministic palette for avatar chips — cycles by user_id so each user gets a consistent color.
-const AVATAR_COLORS = ['#7c3aed','#0369a1','#047857','#b45309','#be123c','#0e7490']
+const AVATAR_COLORS = ['#7c3aed','#0369a1','#047857','#8a5526','#be123c','#0e7490']
 
 // Maps a user_id to one of the six avatar colors using modulo.
 const avatarColor = (id) => AVATAR_COLORS[(id || 0) % AVATAR_COLORS.length]

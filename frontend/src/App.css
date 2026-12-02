@@ -71,7 +71,7 @@ body {
 .dog-card { background: white; padding: 20px; border-radius: 15px; width: 260px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
 .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; color: white; }
 .new-arrival { background: #10b981; }
-.staff-favorite { background: #f59e0b; }
+.staff-favorite { background: #c4884a; }
 .bonded-pair { background: #3b82f6; }
 
 /* Skeleton Shimmer */

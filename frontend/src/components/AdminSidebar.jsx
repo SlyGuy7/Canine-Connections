@@ -41,7 +41,7 @@ export default function AdminSidebar() {
       {/* Logo */}
       <div style={{ padding: '24px 20px', borderBottom: '1px solid #1a1a1a' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg,#d97706,#b45309)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px rgba(217,119,6,0.3)' }}>
+          <div style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg,#a8662b,#8a5526)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 4px 12px rgba(168, 102, 43,0.3)' }}>
             <PawPrint size={18} color="white" strokeWidth={2.5} />
           </div>
           <div>
@@ -62,8 +62,8 @@ export default function AdminSidebar() {
               onMouseEnter={() => setHovered(link.path)}
               onMouseLeave={() => setHovered(null)}
               style={{
-                background: active ? 'rgba(217,119,6,0.15)' : hovered === link.path ? '#141414' : 'transparent',
-                border: active ? '1px solid rgba(217,119,6,0.3)' : '1px solid transparent',
+                background: active ? 'rgba(168, 102, 43,0.15)' : hovered === link.path ? '#141414' : 'transparent',
+                border: active ? '1px solid rgba(168, 102, 43,0.3)' : '1px solid transparent',
                 borderRadius: '8px', padding: '10px 12px', textAlign: 'left', cursor: 'pointer',
                 color: active ? '#fbbf24' : hovered === link.path ? '#e0e0e0' : '#666',
                 fontWeight: active ? '600' : '400', fontSize: '13px',
@@ -73,7 +73,7 @@ export default function AdminSidebar() {
             >
               <span style={{ fontSize: '14px', width: '18px', textAlign: 'center' }}>{link.icon}</span>
               {link.label}
-              {active && <div style={{ marginLeft: 'auto', width: '5px', height: '5px', borderRadius: '50%', background: '#d97706' }} />}
+              {active && <div style={{ marginLeft: 'auto', width: '5px', height: '5px', borderRadius: '50%', background: '#a8662b' }} />}
             </button>
           )
         })}

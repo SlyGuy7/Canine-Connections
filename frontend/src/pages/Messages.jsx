@@ -10,7 +10,7 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import { MessageCircle } from "lucide-react"
 
 // Five rotating colours assigned to shelter avatars based on their position in the sessions list.
-const AVATAR_COLORS = ["#d97706", "#059669", "#7c3aed", "#db2777", "#0891b2"];
+const AVATAR_COLORS = ["#a8662b", "#059669", "#7c3aed", "#db2777", "#0891b2"];
 
 function getInitials(name = "") {
   return name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -197,7 +197,7 @@ export default function Messages() {
                 <p style={{ fontSize: "24px", margin: "0 0 8px" }}><MessageCircle size={19} strokeWidth={1.5} /></p>
                 <p style={{ color: "var(--text-muted)", fontSize: "14px", fontWeight: "600", margin: "0 0 6px" }}>No conversations yet</p>
                 <p style={{ color: "var(--text-subtle)", fontSize: "13px", margin: "0 0 16px" }}>Visit a shelter to start chatting</p>
-                <button onClick={() => navigate("/shelters")} style={{ padding: "8px 16px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg-primary)", color: "#d97706", fontWeight: "600", fontSize: "13px", cursor: "pointer" }}>
+                <button onClick={() => navigate("/shelters")} style={{ padding: "8px 16px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg-primary)", color: "#a8662b", fontWeight: "600", fontSize: "13px", cursor: "pointer" }}>
                   Browse Shelters
                 </button>
               </div>
@@ -275,7 +275,7 @@ export default function Messages() {
             <div style={{ flex: 1, padding: "20px 24px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px", background: "var(--bg-secondary)" }}>
               {chatLoading ? (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1, color: "var(--text-subtle)", fontSize: "14px", gap: "10px" }}>
-                  <div style={{ width: "20px", height: "20px", border: "2px solid #e2d9d0", borderTopColor: "#d97706", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+                  <div style={{ width: "20px", height: "20px", border: "2px solid #e2d9d0", borderTopColor: "#a8662b", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
                   Loading conversation…
                 </div>
               ) : messages.length === 0 ? (
@@ -298,7 +298,7 @@ export default function Messages() {
                             {showAvatar ? getInitials(activeShelter.name) : ""}
                           </div>
                         )}
-                        <div style={{ maxWidth: "65%", padding: "12px 16px", borderRadius: isUser ? "18px 18px 4px 18px" : "18px 18px 18px 4px", background: isUser ? "#d97706" : "var(--card-bg)", color: isUser ? "white" : "var(--text-primary)", fontSize: "14px", lineHeight: "1.5", border: isUser ? "none" : "1px solid var(--border)", boxShadow: isUser ? "0 2px 8px rgba(217,119,6,0.2)" : "0 2px 6px rgba(0,0,0,0.05)", opacity: msg._optimistic ? 0.75 : 1 }}>
+                        <div style={{ maxWidth: "65%", padding: "12px 16px", borderRadius: isUser ? "18px 18px 4px 18px" : "18px 18px 18px 4px", background: isUser ? "#a8662b" : "var(--card-bg)", color: isUser ? "white" : "var(--text-primary)", fontSize: "14px", lineHeight: "1.5", border: isUser ? "none" : "1px solid var(--border)", boxShadow: isUser ? "0 2px 8px rgba(168, 102, 43,0.2)" : "0 2px 6px rgba(0,0,0,0.05)", opacity: msg._optimistic ? 0.75 : 1 }}>
                           {msg.message}
                         </div>
                       </div>
@@ -321,12 +321,12 @@ export default function Messages() {
                 onKeyDown={handleKeyDown}
                 placeholder="Type a message… (Enter to send)"
                 disabled={chatLoading}
-                style={{ flex: 1, padding: "12px 16px", borderRadius: "12px", border: "1px solid var(--border)", fontSize: "14px", fontFamily: "'Inter', sans-serif", outline: "none", color: "var(--text-primary)", background: "var(--bg-secondary)" }}
+                style={{ flex: 1, padding: "12px 16px", borderRadius: "12px", border: "1px solid var(--border)", fontSize: "14px", fontFamily: "var(--font-sans)", outline: "none", color: "var(--text-primary)", background: "var(--bg-secondary)" }}
               />
               <button
                 type="submit"
                 disabled={!newMessage.trim() || sending || chatLoading || !sessionId}
-                style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: newMessage.trim() && !sending && sessionId ? "#d97706" : "#e2d9d0", color: newMessage.trim() && !sending && sessionId ? "white" : "#a8a29e", fontWeight: "700", fontSize: "14px", cursor: newMessage.trim() && !sending && sessionId ? "pointer" : "default", transition: "all 0.15s", whiteSpace: "nowrap" }}
+                style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: newMessage.trim() && !sending && sessionId ? "#a8662b" : "#e2d9d0", color: newMessage.trim() && !sending && sessionId ? "white" : "#a8a29e", fontWeight: "700", fontSize: "14px", cursor: newMessage.trim() && !sending && sessionId ? "pointer" : "default", transition: "all 0.15s", whiteSpace: "nowrap" }}
               >
                 {sending ? "…" : "Send"}
               </button>

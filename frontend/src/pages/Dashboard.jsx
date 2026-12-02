@@ -144,7 +144,7 @@ export default function Dashboard() {
       case "vet":       return { label: "Vet",       color: "#3b82f6", bg: "#eff6ff" }
       case "feeding":   return { label: "Feeding",   color: "#10b981", bg: "#f0fdf4" }
       case "training":  return { label: "Training",  color: "#8b5cf6", bg: "#f5f3ff" }
-      case "milestone": return { label: "Milestone", color: "#d97706", bg: "#fffbeb" }
+      case "milestone": return { label: "Milestone", color: "#a8662b", bg: "#fffbeb" }
       default:          return { label: "Note",      color: "var(--text-muted)", bg: "#fafaf9" }
     }
   }
@@ -188,7 +188,7 @@ export default function Dashboard() {
         }}>
           <div aria-hidden="true" style={{ position: "absolute", right: "-70px", bottom: "-100px", opacity: 0.06, color: "white", pointerEvents: "none" }}><PawPrint size={220} strokeWidth={1.25} /></div>
           <div style={{ position: "relative" }}>
-            <p style={{ margin: "0 0 6px 0", fontSize: "13px", fontWeight: "600", color: "#d97706", letterSpacing: "2px", textTransform: "uppercase" }}>
+            <p style={{ margin: "0 0 6px 0", fontSize: "13px", fontWeight: "600", color: "#a8662b", letterSpacing: "2px", textTransform: "uppercase" }}>
               Welcome back
             </p>
             <h1 style={{ margin: "0 0 8px 0", fontSize: "38px", fontWeight: "800", color: "white", lineHeight: 1.1 }}>
@@ -200,7 +200,7 @@ export default function Dashboard() {
           </div>
           <button
             onClick={() => navigate("/browse-dogs")}
-            style={{ padding: "14px 32px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", flexShrink: 0, boxShadow: "0 4px 16px rgba(217,119,6,0.4)" }}
+            style={{ padding: "14px 32px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", flexShrink: 0, boxShadow: "0 4px 16px rgba(168, 102, 43,0.4)" }}
           >
             Find a Dog →
           </button>
@@ -211,7 +211,7 @@ export default function Dashboard() {
           <StatCard value={stats.saved}        label="Saved Dogs"      icon={<Heart size={20} />}  color="#ef4444" onClick={() => navigate("/my-dogs")}      />
           <StatCard value={stats.applications} label="Applications"    icon={<Inbox size={20} />}  color="#3b82f6" onClick={() => navigate("/applications")} />
           <StatCard value={adoptedDogs.length} label="Adopted Dogs"    icon={<House size={20} />}  color="#10b981" onClick={() => navigate("/my-dogs")}           />
-          <StatCard value={stats.journalCount} label="Journal Entries" icon={<NotebookPen size={20} />}  color="#d97706" onClick={() => navigate("/journal")}      />
+          <StatCard value={stats.journalCount} label="Journal Entries" icon={<NotebookPen size={20} />}  color="#a8662b" onClick={() => navigate("/journal")}      />
         </div>
 
         {/* ── Quick Actions ── */}
@@ -257,13 +257,13 @@ export default function Dashboard() {
                   ) : (
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: "72px" }}><Dog size={58} strokeWidth={1.5} /></div>
                   )}
-                  <div style={{ position: "absolute", top: "12px", left: "12px", background: "#d97706", color: "white", fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                  <div style={{ position: "absolute", top: "12px", left: "12px", background: "#a8662b", color: "white", fontSize: "11px", fontWeight: "700", padding: "4px 10px", borderRadius: "20px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                     Featured
                   </div>
                 </div>
                 <div style={{ padding: "24px" }}>
                   <h2 style={{ margin: "0 0 4px 0", fontSize: "22px", fontWeight: "800", color: "var(--text-primary)" }}>Meet {featuredDog.name}</h2>
-                  <p style={{ margin: "0 0 8px 0", fontSize: "13px", color: "#d97706", fontWeight: "600" }}>
+                  <p style={{ margin: "0 0 8px 0", fontSize: "13px", color: "#a8662b", fontWeight: "600" }}>
                     {featuredDog.breed} &bull; {featuredDog.age_years} {featuredDog.age_years == 1 ? "yr" : "yrs"} &bull; {formatEnum(featuredDog.size)}
                   </p>
                   <p style={{ margin: "0 0 20px 0", fontSize: "14px", color: "var(--text-muted)", lineHeight: "1.6" }}>
@@ -291,11 +291,11 @@ export default function Dashboard() {
           <div style={{ background: "var(--card-bg)", border: "1px solid var(--border)", borderRadius: "24px", padding: "28px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
               <h2 style={{ margin: 0, fontSize: "20px", fontWeight: "800", color: "var(--text-primary)" }}>Your Progress</h2>
-              <span style={{ fontSize: "13px", fontWeight: "700", color: "#d97706" }}>{doneCount} / {nextSteps.length}</span>
+              <span style={{ fontSize: "13px", fontWeight: "700", color: "#a8662b" }}>{doneCount} / {nextSteps.length}</span>
             </div>
             {/* Progress bar */}
             <div style={{ height: "6px", background: "var(--brand-soft)", borderRadius: "99px", marginBottom: "24px", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${(doneCount / nextSteps.length) * 100}%`, background: "#d97706", borderRadius: "99px", transition: "width 0.5s ease" }} />
+              <div style={{ height: "100%", width: `${(doneCount / nextSteps.length) * 100}%`, background: "#a8662b", borderRadius: "99px", transition: "width 0.5s ease" }} />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               {nextSteps.map(step => (
@@ -328,14 +328,14 @@ export default function Dashboard() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <div style={{ width: "36px", height: "36px", background: "var(--brand-soft)", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Zap size={18} color="#d97706" />
+                  <Zap size={18} color="#a8662b" />
                 </div>
                 <div>
                   <h2 style={{ margin: 0, fontSize: "18px", fontWeight: "800", color: "var(--text-primary)" }}>Your Top Matches</h2>
                   <p style={{ margin: 0, fontSize: "13px", color: "var(--text-muted)" }}>Based on your profile preferences</p>
                 </div>
               </div>
-              <button onClick={() => navigate("/browse-dogs")} style={{ padding: "9px 18px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card-bg)", color: "#d97706", fontWeight: "700", fontSize: "13px", cursor: "pointer" }}>
+              <button onClick={() => navigate("/browse-dogs")} style={{ padding: "9px 18px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card-bg)", color: "#a8662b", fontWeight: "700", fontSize: "13px", cursor: "pointer" }}>
                 See All →
               </button>
             </div>
@@ -353,7 +353,7 @@ export default function Dashboard() {
                         ? <img src={photo} alt={dog.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         : <span style={{ fontSize: "52px" }}><Dog size={42} strokeWidth={1.5} /></span>
                       }
-                      <div style={{ position: "absolute", top: "10px", right: "10px", background: "#d97706", color: "white", fontSize: "11px", fontWeight: "800", padding: "4px 10px", borderRadius: "20px" }}>
+                      <div style={{ position: "absolute", top: "10px", right: "10px", background: "#a8662b", color: "white", fontSize: "11px", fontWeight: "800", padding: "4px 10px", borderRadius: "20px" }}>
                         {dog._score}% match
                       </div>
                     </div>
@@ -388,7 +388,7 @@ export default function Dashboard() {
                   <button
                     key={dog.dog_id}
                     className="btn"
-                    style={{ fontSize: "14px", background: selectedDogId === dog.dog_id ? "#d97706" : "white", color: selectedDogId === dog.dog_id ? "white" : "#2f241d", border: "1px solid #d8c1af", borderRadius: "8px" }}
+                    style={{ fontSize: "14px", background: selectedDogId === dog.dog_id ? "#a8662b" : "white", color: selectedDogId === dog.dog_id ? "white" : "#2f241d", border: "1px solid #d8c1af", borderRadius: "8px" }}
                     onClick={() => handleDogSelect(dog.dog_id)}
                   >
                     {dog.dog_name || `Dog #${dog.dog_id}`}

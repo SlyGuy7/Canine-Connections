@@ -126,7 +126,7 @@ export default function MyDogs() {
           <br />
           <button
             onClick={() => navigate("/browse-dogs")}
-            style={{ padding: "14px 36px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(217,119,6,0.3)" }}
+            style={{ padding: "14px 36px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.3)" }}
           >
             Browse Dogs
           </button>
@@ -204,9 +204,9 @@ export default function MyDogs() {
                     <div style={{ display: "flex", gap: "8px", marginTop: "auto" }}>
                       <button
                         onClick={() => navigate(`/dogs/${dog.dog_id}`)}
-                        style={{ flex: 2, padding: "11px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", transition: "background 0.15s ease" }}
-                        onMouseEnter={e => e.currentTarget.style.background = "#b45309"}
-                        onMouseLeave={e => e.currentTarget.style.background = "#d97706"}
+                        style={{ flex: 2, padding: "11px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", transition: "background 0.15s ease" }}
+                        onMouseEnter={e => e.currentTarget.style.background = "#8a5526"}
+                        onMouseLeave={e => e.currentTarget.style.background = "#a8662b"}
                       >
                         View Profile
                       </button>

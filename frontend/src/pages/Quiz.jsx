@@ -275,7 +275,7 @@ export default function Quiz() {
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "320px", margin: "0 auto" }}>
             <button
               onClick={() => navigate("/quiz-results")}
-              style={{ padding: "15px 28px", borderRadius: "14px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", boxShadow: "0 4px 16px rgba(217,119,6,0.3)" }}
+              style={{ padding: "15px 28px", borderRadius: "14px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.3)" }}
             >
               View My Matches →
             </button>
@@ -310,11 +310,11 @@ export default function Quiz() {
             <span style={{ fontSize: "14px", fontWeight: "700", color: "#92400e" }}>
               {prefilledCount} answer{prefilledCount !== 1 ? "s" : ""} pre-filled from your profile.
             </span>
-            <span style={{ fontSize: "13px", color: "#b45309", marginLeft: "6px" }}>
+            <span style={{ fontSize: "13px", color: "#8a5526", marginLeft: "6px" }}>
               Review them below and adjust anything that doesn't fit.
             </span>
           </div>
-          <Link to="/profile" style={{ fontSize: "12px", color: "#d97706", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>
+          <Link to="/profile" style={{ fontSize: "12px", color: "#a8662b", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>
             Edit Profile →
           </Link>
         </div>
@@ -325,7 +325,7 @@ export default function Quiz() {
         <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: "16px", padding: "14px 20px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "12px" }}>
           <span style={{ fontSize: "18px", flexShrink: 0 }}><Lightbulb size={14} strokeWidth={1.5} /></span>
           <span style={{ fontSize: "13px", color: "#6b7280" }}>
-            <Link to="/profile" style={{ color: "#d97706", fontWeight: "700", textDecoration: "none" }}>Complete your profile</Link>
+            <Link to="/profile" style={{ color: "#a8662b", fontWeight: "700", textDecoration: "none" }}>Complete your profile</Link>
             {" "}to have relevant answers pre-filled automatically next time.
           </span>
         </div>
@@ -338,9 +338,9 @@ export default function Quiz() {
             {answered} / {questions.length}
           </span>
           <div style={{ flex: 1, height: "8px", background: "#f3e8de", borderRadius: "99px", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${progress}%`, background: allAnswered ? "#16a34a" : "#d97706", borderRadius: "99px", transition: "width 0.3s ease, background 0.3s ease" }} />
+            <div style={{ height: "100%", width: `${progress}%`, background: allAnswered ? "#16a34a" : "#a8662b", borderRadius: "99px", transition: "width 0.3s ease, background 0.3s ease" }} />
           </div>
-          <span style={{ fontSize: "13px", fontWeight: "700", color: allAnswered ? "#16a34a" : "#d97706", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: "13px", fontWeight: "700", color: allAnswered ? "#16a34a" : "#a8662b", whiteSpace: "nowrap" }}>
             {allAnswered ? "✓ Complete" : `${progress}%`}
           </span>
         </div>
@@ -361,7 +361,7 @@ export default function Quiz() {
           <p style={{ margin: "0 0 28px 0", color: "var(--text-muted)", fontSize: "15px" }}>{error}</p>
           <button
             onClick={() => { hasFetched.current = false; loadQuestions(); }}
-            style={{ padding: "12px 28px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}
+            style={{ padding: "12px 28px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}
           >
             Try Again
           </button>
@@ -381,12 +381,12 @@ export default function Quiz() {
                   key={question.question_id}
                   style={{
                     background: "var(--card-bg)", borderRadius: "20px", padding: "24px 28px",
-                    border: isAnswered ? "2px solid #d97706" : "1px solid #efdfd1",
+                    border: isAnswered ? "2px solid #a8662b" : "1px solid #efdfd1",
                     transition: "border 0.2s ease",
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "flex-start", gap: "14px", marginBottom: "18px" }}>
-                    <span style={{ width: "28px", height: "28px", borderRadius: "50%", background: isAnswered ? "#d97706" : "#f3e8de", color: isAnswered ? "white" : "#a8a29e", fontSize: "13px", fontWeight: "800", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.2s ease" }}>
+                    <span style={{ width: "28px", height: "28px", borderRadius: "50%", background: isAnswered ? "#a8662b" : "#f3e8de", color: isAnswered ? "white" : "#a8a29e", fontSize: "13px", fontWeight: "800", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.2s ease" }}>
                       {isAnswered ? "✓" : index + 1}
                     </span>
                     <div style={{ flex: 1 }}>
@@ -394,7 +394,7 @@ export default function Quiz() {
                         {displayQuestion(question.question_text)}
                       </p>
                       {fromProfile && (
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginTop: "6px", fontSize: "11px", fontWeight: "700", color: "#b45309", background: "var(--brand-soft)", border: "1px solid #fed7aa", borderRadius: "20px", padding: "2px 10px" }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginTop: "6px", fontSize: "11px", fontWeight: "700", color: "#8a5526", background: "var(--brand-soft)", border: "1px solid #fed7aa", borderRadius: "20px", padding: "2px 10px" }}>
                           <UserRound size={15} className="inline-icon" /> Pre-filled from your profile
                         </span>
                       )}
@@ -408,11 +408,11 @@ export default function Quiz() {
                         <div
                           key={option.option_id}
                           onClick={() => handleAnswer(question.question_id, option.option_id)}
-                          style={{ display: "flex", alignItems: "center", gap: "12px", padding: "13px 18px", borderRadius: "12px", cursor: "pointer", border: selected ? "2px solid #d97706" : "1px solid #e2d9d0", background: selected ? "var(--brand-soft)" : "white", transition: "all 0.15s ease" }}
-                          onMouseEnter={e => { if (!selected) e.currentTarget.style.background = "#fffaf5"; }}
+                          style={{ display: "flex", alignItems: "center", gap: "12px", padding: "13px 18px", borderRadius: "12px", cursor: "pointer", border: selected ? "2px solid #a8662b" : "1px solid #e2d9d0", background: selected ? "var(--brand-soft)" : "white", transition: "all 0.15s ease" }}
+                          onMouseEnter={e => { if (!selected) e.currentTarget.style.background = "#f7f3ec"; }}
                           onMouseLeave={e => { if (!selected) e.currentTarget.style.background = "white"; }}
                         >
-                          <div style={{ width: "18px", height: "18px", borderRadius: "50%", flexShrink: 0, border: selected ? "5px solid #d97706" : "2px solid #d0c4b8", background: "var(--card-bg)", transition: "all 0.15s ease" }} />
+                          <div style={{ width: "18px", height: "18px", borderRadius: "50%", flexShrink: 0, border: selected ? "5px solid #a8662b" : "2px solid #d0c4b8", background: "var(--card-bg)", transition: "all 0.15s ease" }} />
                           <span style={{ fontSize: "14px", fontWeight: selected ? "600" : "400", color: selected ? "#92400e" : "#2f241d", lineHeight: "1.4" }}>
                             {displayOption(option.option_text)}
                           </span>
@@ -435,7 +435,7 @@ export default function Quiz() {
             <button
               onClick={handleSubmit}
               disabled={!allAnswered || submitting}
-              style={{ width: "100%", padding: "16px", borderRadius: "14px", border: "none", background: allAnswered ? "#d97706" : "#e2d9d0", color: allAnswered ? "white" : "#a8a29e", fontWeight: "700", fontSize: "16px", cursor: allAnswered ? "pointer" : "default", transition: "all 0.2s ease", boxShadow: allAnswered ? "0 4px 16px rgba(217,119,6,0.3)" : "none" }}
+              style={{ width: "100%", padding: "16px", borderRadius: "14px", border: "none", background: allAnswered ? "#a8662b" : "#e2d9d0", color: allAnswered ? "white" : "#a8a29e", fontWeight: "700", fontSize: "16px", cursor: allAnswered ? "pointer" : "default", transition: "all 0.2s ease", boxShadow: allAnswered ? "0 4px 16px rgba(168, 102, 43,0.3)" : "none" }}
             >
               {submitting ? "Finding your matches…" : allAnswered ? "Find My Matches →" : `Answer all questions to continue (${answered}/${questions.length})`}
             </button>

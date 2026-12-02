@@ -79,12 +79,12 @@ export default function SuccessStories() {
   const navigate = useNavigate()
 
   return (
-    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 0 80px 0", fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 0 80px 0", fontFamily: "var(--font-sans)" }}>
 
       {/* Header */}
       <div style={{ textAlign: "center", marginBottom: "56px" }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "var(--brand-soft)", borderRadius: "20px", padding: "6px 16px", marginBottom: "16px" }}>
-          <Heart size={14} color="#d97706" fill="#d97706" />
+          <Heart size={14} color="#a8662b" fill="#a8662b" />
           <span style={{ fontSize: "13px", fontWeight: "700", color: "#8a541b" }}>Happy Tails</span>
         </div>
         <h1 style={{ margin: "0 0 14px 0", fontSize: "36px", fontWeight: "800", color: "var(--text-primary)", lineHeight: 1.2 }}>
@@ -99,7 +99,7 @@ export default function SuccessStories() {
       <div style={{ background: "#2f241d", borderRadius: "20px", padding: "28px 40px", display: "flex", justifyContent: "center", gap: "64px", flexWrap: "wrap", marginBottom: "56px" }}>
         {STATS.map(s => (
           <div key={s.label} style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "28px", fontWeight: "800", color: "#d97706", lineHeight: 1 }}>{s.value}</div>
+            <div style={{ fontSize: "28px", fontWeight: "800", color: "#a8662b", lineHeight: 1 }}>{s.value}</div>
             <div style={{ fontSize: "13px", color: "rgba(255,255,255,0.6)", marginTop: "4px", fontWeight: "500" }}>{s.label}</div>
           </div>
         ))}
@@ -121,7 +121,7 @@ export default function SuccessStories() {
                 <div style={{ fontSize: "20px", fontWeight: "800", color: "white", lineHeight: 1 }}>{story.dogName}</div>
                 <div style={{ fontSize: "12px", color: "rgba(255,255,255,0.8)", marginTop: "2px" }}>{story.breed}</div>
               </div>
-              <div style={{ position: "absolute", top: "12px", right: "12px", background: "#d97706", borderRadius: "20px", padding: "4px 10px", fontSize: "11px", fontWeight: "700", color: "white" }}>
+              <div style={{ position: "absolute", top: "12px", right: "12px", background: "#a8662b", borderRadius: "20px", padding: "4px 10px", fontSize: "11px", fontWeight: "700", color: "white" }}>
                 {story.date}
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function SuccessStories() {
                 </div>
                 <div style={{ display: "flex", gap: "2px" }}>
                   {Array.from({ length: 5 }).map((_, i) => (
-                    <Heart key={i} size={14} color="#d97706" fill="#d97706" />
+                    <Heart key={i} size={14} color="#a8662b" fill="#a8662b" />
                   ))}
                 </div>
               </div>
@@ -157,7 +157,7 @@ export default function SuccessStories() {
         </p>
         <button
           onClick={() => navigate("/browse-dogs")}
-          style={{ padding: "16px 40px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "800", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 20px rgba(217,119,6,0.4)", position: "relative", transition: "transform 0.2s" }}
+          style={{ padding: "16px 40px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "800", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 20px rgba(168, 102, 43,0.4)", position: "relative", transition: "transform 0.2s" }}
           onMouseEnter={e => e.currentTarget.style.transform = "translateY(-2px)"}
           onMouseLeave={e => e.currentTarget.style.transform = "translateY(0)"}
         >

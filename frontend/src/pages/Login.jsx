@@ -127,7 +127,7 @@ export default function Login({ switchToForgot }) {
               {resendSent ? (
                 <span style={{ color: "#166534", fontWeight: "600" }}>Verification email sent — check your inbox.</span>
               ) : (
-                <a href="#" onClick={handleResend} style={{ color: "#b45309", fontWeight: "700", textDecoration: "underline", fontSize: "13px" }}>
+                <a href="#" onClick={handleResend} style={{ color: "#8a5526", fontWeight: "700", textDecoration: "underline", fontSize: "13px" }}>
                   {resending ? "Sending…" : "Resend verification email"}
                 </a>
               )}
@@ -194,7 +194,7 @@ const styles = {
   },
   forgotLink: {
     fontSize: "13px",
-    color: "#d97706",
+    color: "#a8662b",
     textDecoration: "none",
     fontWeight: "600",
     marginBottom: "6px",
@@ -215,13 +215,13 @@ const styles = {
     padding: "13px 16px",
     borderRadius: "12px",
     border: "none",
-    background: "#d97706",
+    background: "#a8662b",
     color: "#fff",
     fontWeight: "700",
     fontSize: "16px",
     cursor: "pointer",
     marginTop: "6px",
-    boxShadow: "0 10px 24px rgba(217, 119, 6, 0.22)",
+    boxShadow: "0 10px 24px rgba(168, 102, 43, 0.22)",
   },
   error: {
     background: "var(--danger-soft)",

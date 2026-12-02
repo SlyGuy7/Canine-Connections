@@ -53,7 +53,7 @@ export default function VerifyEmail() {
             </p>
             <button
               onClick={() => navigate("/")}
-              style={{ width: "100%", padding: "16px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "17px", cursor: "pointer" }}
+              style={{ width: "100%", padding: "16px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "17px", cursor: "pointer" }}
             >
               Go to Login
             </button>
@@ -67,7 +67,7 @@ export default function VerifyEmail() {
             <p style={{ color: "var(--text-muted)", fontSize: "16px", margin: "0 0 32px 0" }}>{error}</p>
             <button
               onClick={() => navigate("/")}
-              style={{ width: "100%", padding: "16px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "17px", cursor: "pointer" }}
+              style={{ width: "100%", padding: "16px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "17px", cursor: "pointer" }}
             >
               Back to Home
             </button>

@@ -118,7 +118,7 @@ export default function ShelterDetails() {
                   href={shelter.website.startsWith("http") ? shelter.website : `https://${shelter.website}`}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ color: "#b45309", fontSize: "14px", textDecoration: "none", display: "inline-block", marginBottom: "12px" }}
+                  style={{ color: "#8a5526", fontSize: "14px", textDecoration: "none", display: "inline-block", marginBottom: "12px" }}
                 >
                   <Globe size={15} className="inline-icon" /> Visit Website
                 </a>
@@ -132,7 +132,7 @@ export default function ShelterDetails() {
 
               <button
                 onClick={() => navigate("/messages", { state: { shelterId: parseInt(id), shelter } })}
-                style={{ marginTop: "16px", display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 20px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}
+                style={{ marginTop: "16px", display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 20px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}
               >
                 <MessageCircle size={15} className="inline-icon" /> Message Shelter
               </button>

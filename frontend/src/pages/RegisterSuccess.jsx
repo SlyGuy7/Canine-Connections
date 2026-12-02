@@ -26,7 +26,7 @@ export default function RegisterSuccess() {
   }
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: 'var(--bg-primary)', padding: '20px', fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', backgroundColor: 'var(--bg-primary)', padding: '20px', fontFamily: "var(--font-sans)" }}>
       <div style={{ maxWidth: '600px', width: '100%', padding: '50px', borderRadius: '30px', background: 'var(--card-bg)', border: '1px solid var(--border)', textAlign: 'center', boxShadow: '0 4px 20px rgba(47, 36, 29, 0.05)' }}>
         
         <div style={{ fontSize: '72px', marginBottom: '20px' }}><MailOpen size={16} /></div>
@@ -53,7 +53,7 @@ export default function RegisterSuccess() {
         <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', flexDirection: 'row' }}>
           <Link
             to="/"
-            style={{ flex: 1, padding: '16px', fontSize: '18px', borderRadius: '12px', backgroundColor: '#d97706', color: 'white', textDecoration: 'none', fontWeight: 'bold' }}
+            style={{ flex: 1, padding: '16px', fontSize: '18px', borderRadius: '12px', backgroundColor: '#a8662b', color: 'white', textDecoration: 'none', fontWeight: 'bold' }}
           >
             Back to Home
           </Link>
