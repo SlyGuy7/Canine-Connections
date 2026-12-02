@@ -135,7 +135,7 @@ export default function Profile() {
   const isReady         = progress === 100
 
   return (
-    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 0 60px 0", fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 0 60px 0", fontFamily: "var(--font-sans)" }}>
 
       {/* Page title */}
       <div style={{ marginBottom: "28px" }}>
@@ -153,7 +153,7 @@ export default function Profile() {
             <div style={{ position: "absolute", right: "-10px", bottom: "-20px", fontSize: "110px", opacity: 0.06, userSelect: "none", lineHeight: 1 }}>🐾</div>
 
             {/* Avatar */}
-            <div style={{ width: "84px", height: "84px", borderRadius: "50%", background: "#d97706", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "30px", fontWeight: "800", color: "white", margin: "0 auto 16px auto", border: "4px solid rgba(255,255,255,0.12)", position: "relative", zIndex: 1 }}>
+            <div style={{ width: "84px", height: "84px", borderRadius: "50%", background: "#a8662b", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "30px", fontWeight: "800", color: "white", margin: "0 auto 16px auto", border: "4px solid rgba(255,255,255,0.12)", position: "relative", zIndex: 1 }}>
               {initials}
             </div>
 
@@ -166,10 +166,10 @@ export default function Profile() {
             <div style={{ position: "relative", zIndex: 1 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
                 <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.5)", fontWeight: "600" }}>Profile completion</span>
-                <span style={{ fontSize: "13px", color: "#d97706", fontWeight: "700" }}>{progress}%</span>
+                <span style={{ fontSize: "13px", color: "#a8662b", fontWeight: "700" }}>{progress}%</span>
               </div>
               <div style={{ height: "6px", background: "rgba(255,255,255,0.12)", borderRadius: "99px", overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${progress}%`, background: "#d97706", borderRadius: "99px", transition: "width 0.5s ease" }} />
+                <div style={{ height: "100%", width: `${progress}%`, background: "#a8662b", borderRadius: "99px", transition: "width 0.5s ease" }} />
               </div>
             </div>
 
@@ -203,13 +203,13 @@ export default function Profile() {
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <div>
                 <label style={{ display: "block", fontSize: "11px", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "6px" }}>Phone</label>
-                <div style={{ width: "100%", padding: "10px 12px", borderRadius: "10px", border: "1px solid #e5ddd6", fontSize: "14px", fontFamily: "'Inter', sans-serif", color: phone ? "#2f241d" : "#b8a89a", background: "var(--bg-secondary)", boxSizing: "border-box" }}>
+                <div style={{ width: "100%", padding: "10px 12px", borderRadius: "10px", border: "1px solid #e5ddd6", fontSize: "14px", fontFamily: "var(--font-sans)", color: phone ? "#2f241d" : "#b8a89a", background: "var(--bg-secondary)", boxSizing: "border-box" }}>
                   {phone || "Not provided"}
                 </div>
               </div>
               <div>
                 <label style={{ display: "block", fontSize: "11px", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "6px" }}>Home address</label>
-                <div style={{ width: "100%", padding: "10px 12px", borderRadius: "10px", border: "1px solid #e5ddd6", fontSize: "14px", fontFamily: "'Inter', sans-serif", color: address ? "#2f241d" : "#b8a89a", background: "var(--bg-secondary)", boxSizing: "border-box" }}>
+                <div style={{ width: "100%", padding: "10px 12px", borderRadius: "10px", border: "1px solid #e5ddd6", fontSize: "14px", fontFamily: "var(--font-sans)", color: address ? "#2f241d" : "#b8a89a", background: "var(--bg-secondary)", boxSizing: "border-box" }}>
                   {address || "Not provided"}
                 </div>
               </div>
@@ -227,8 +227,8 @@ export default function Profile() {
               placeholder="Tell shelters about yourself — your lifestyle, why you want to adopt, what kind of companion you're looking for..."
               style={{
                 width: "100%", minHeight: "130px", padding: "12px 14px", borderRadius: "12px",
-                border: focusedField === "bio" ? "1.5px solid #d97706" : "1px solid #e5ddd6",
-                fontSize: "14px", fontFamily: "'Inter', sans-serif", resize: "vertical",
+                border: focusedField === "bio" ? "1.5px solid #a8662b" : "1px solid #e5ddd6",
+                fontSize: "14px", fontFamily: "var(--font-sans)", resize: "vertical",
                 boxSizing: "border-box", outline: "none", color: "var(--text-primary)", lineHeight: "1.65",
                 transition: "border-color 0.15s",
               }}
@@ -240,9 +240,9 @@ export default function Profile() {
             onClick={handleSave}
             style={{
               width: "100%", padding: "14px", borderRadius: "14px", border: "none",
-              background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px",
-              cursor: "pointer", boxShadow: "0 4px 16px rgba(217,119,6,0.28)",
-              fontFamily: "'Inter', sans-serif", transition: "opacity 0.15s",
+              background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px",
+              cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.28)",
+              fontFamily: "var(--font-sans)", transition: "opacity 0.15s",
             }}
             onMouseEnter={e => (e.target.style.opacity = "0.88")}
             onMouseLeave={e => (e.target.style.opacity = "1")}
@@ -322,13 +322,13 @@ function SectionCard({ section, prefs, onSelect }) {
                     onClick={() => onSelect(key, option)}
                     style={{
                       padding: "8px 16px", borderRadius: "10px",
-                      border: selected ? "2px solid #d97706" : "1.5px solid #e5ddd6",
+                      border: selected ? "2px solid #a8662b" : "1.5px solid #e5ddd6",
                       background: selected ? "var(--brand-soft)" : "var(--bg-secondary)",
-                      color: selected ? "#b45309" : "#6f5848",
+                      color: selected ? "#8a5526" : "#6f5848",
                       fontWeight: selected ? "700" : "500",
                       fontSize: "13.5px", cursor: "pointer",
-                      transition: "all 0.15s", fontFamily: "'Inter', sans-serif",
-                      boxShadow: selected ? "0 2px 8px rgba(217,119,6,0.15)" : "none",
+                      transition: "all 0.15s", fontFamily: "var(--font-sans)",
+                      boxShadow: selected ? "0 2px 8px rgba(168, 102, 43,0.15)" : "none",
                     }}
                   >
                     {option}

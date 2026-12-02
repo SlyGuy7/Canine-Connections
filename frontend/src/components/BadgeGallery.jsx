@@ -45,7 +45,7 @@ export default function BadgeGallery() {
     { id: "seeker", title: "Window Shopper", goal: "Save your first profile.", icon: "❤️", color: "#ef4444" },
     { id: "explorer", title: "Shelter Scout", goal: "Connect with 5 local shelters.", icon: "🗺️", color: "#06b6d4" },
     { id: "talker", title: "Small Talk", goal: "Send your first direct message.", icon: "💬", color: "#10b981" },
-    { id: "applicant", title: "Hopeful Heart", goal: "Submit your first application.", icon: "📩", color: "#f59e0b" },
+    { id: "applicant", title: "Hopeful Heart", goal: "Submit your first application.", icon: "📩", color: "#c4884a" },
     { id: "collector", title: "Top Fan", goal: "Save 10 potential pets.", icon: "⭐", color: "#eab308" },
     { id: "determined", title: "Persistent Candidate", goal: "Submit 3 total applications.", icon: "🔥", color: "#f97316" },
     { id: "approved", title: "Certified Parent", goal: "Get an application approved.", icon: "📜", color: "#22c55e" },
@@ -70,9 +70,9 @@ export default function BadgeGallery() {
           <p style={{ color: 'var(--text-muted)', fontSize: '15px', marginTop: '6px' }}>Click a milestone to view requirement details.</p>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: '14px', fontWeight: '800', color: '#d97706', marginBottom: '8px' }}>{unlockedBadges.length} / {badgeSystem.length} UNLOCKED</div>
+          <div style={{ fontSize: '14px', fontWeight: '800', color: '#a8662b', marginBottom: '8px' }}>{unlockedBadges.length} / {badgeSystem.length} UNLOCKED</div>
           <div style={{ width: '200px', height: '12px', background: '#f5f5f4', borderRadius: '6px', overflow: 'hidden', border: '1px solid var(--border)' }}>
-            <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #d97706, #f59e0b)', transition: 'width 1.2s ease' }} />
+            <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #a8662b, #c4884a)', transition: 'width 1.2s ease' }} />
           </div>
         </div>
       </header>
@@ -148,7 +148,7 @@ export default function BadgeGallery() {
 
             <button 
               onClick={closeModal} 
-              style={{ width: '100%', padding: '16px', borderRadius: '14px', border: 'none', background: '#d97706', color: 'white', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}
+              style={{ width: '100%', padding: '16px', borderRadius: '14px', border: 'none', background: '#a8662b', color: 'white', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px' }}
             >
               Close
             </button>

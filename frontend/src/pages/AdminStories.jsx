@@ -12,7 +12,7 @@ const A = {
   bg:     '#0a0a0a',
   card:   '#111111',
   border: '#1a1a1a',
-  red:    '#d97706',
+  red:    '#a8662b',
   text:   '#f0f0f0',
   muted:  '#777777',
   subtle: '#444444',
@@ -150,7 +150,7 @@ export default function AdminStories() {
                   <h2 style={{ margin:0, color:'#fbbf24', fontSize:'12px', fontWeight:'700', textTransform:'uppercase', letterSpacing:'0.1em' }}>
                     Pending Approval
                   </h2>
-                  <span style={{ background:'rgba(217,119,6,0.15)', color:'#fbbf24', padding:'2px 8px', borderRadius:'10px', fontSize:'11px', fontWeight:'700' }}>{pending.length}</span>
+                  <span style={{ background:'rgba(168, 102, 43,0.15)', color:'#fbbf24', padding:'2px 8px', borderRadius:'10px', fontSize:'11px', fontWeight:'700' }}>{pending.length}</span>
                 </div>
                 <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
                   {pending.map(s => <StoryCard key={s.story_id} story={s} showApprove />)}

@@ -153,7 +153,7 @@ export default function Journal() {
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", boxShadow: "0 4px 12px rgba(217,119,6,0.25)" }}
+          style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", boxShadow: "0 4px 12px rgba(168, 102, 43,0.25)" }}
         >
           + Add Entry
         </button>
@@ -163,7 +163,7 @@ export default function Journal() {
       {!loading && entries.length < 3 && (
         <div style={{ background: "var(--card-bg)", border: "1px solid var(--border)", borderRadius: "20px", padding: "20px 24px", marginBottom: "24px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
-            <Sparkles size={16} color="#d97706" />
+            <Sparkles size={16} color="#a8662b" />
             <span style={{ fontSize: "14px", fontWeight: "700", color: "var(--text-primary)" }}>Suggested Milestones</span>
             <span style={{ fontSize: "12px", color: "var(--text-muted)" }}>— tap one to start an entry</span>
           </div>
@@ -306,7 +306,7 @@ export default function Journal() {
 
               <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
                 <button type="button" onClick={closeModal} style={{ flex: 1, padding: "13px", borderRadius: "10px", border: "1px solid var(--border)", background: "var(--card-bg)", color: "var(--text-primary)", fontWeight: "600", fontSize: "14px", cursor: "pointer" }}>Cancel</button>
-                <button type="submit" disabled={saving} style={{ flex: 1, padding: "13px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
+                <button type="submit" disabled={saving} style={{ flex: 1, padding: "13px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
                   {saving ? "Saving..." : editingId ? "Update Entry" : "Save Entry"}
                 </button>
               </div>

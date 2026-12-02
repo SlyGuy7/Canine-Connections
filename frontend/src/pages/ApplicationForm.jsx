@@ -39,7 +39,7 @@ function profileToFormDefaults() {
 // Reusable inline style objects for form inputs to avoid repeating the same style object.
 const INPUT = {
   width: "100%", padding: "12px 14px", borderRadius: "10px",
-  border: "1px solid #e5ddd6", fontSize: "15px", fontFamily: "'Inter', sans-serif",
+  border: "1px solid #e5ddd6", fontSize: "15px", fontFamily: "var(--font-sans)",
   color: "var(--text-primary)", outline: "none", boxSizing: "border-box", background: "var(--card-bg)",
 };
 const SELECT   = { ...INPUT, cursor: "pointer" };
@@ -63,7 +63,7 @@ function SectionCard({ number, title, children }) {
   return (
     <div style={{ background: "var(--card-bg)", border: "1px solid var(--border)", borderRadius: "20px", overflow: "hidden" }}>
       <div style={{ padding: "18px 24px", borderBottom: "1px solid #f5ede4", display: "flex", alignItems: "center", gap: "12px" }}>
-        <span style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#d97706", color: "white", fontSize: "13px", fontWeight: "800", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{number}</span>
+        <span style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#a8662b", color: "white", fontSize: "13px", fontWeight: "800", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{number}</span>
         <span style={{ fontSize: "16px", fontWeight: "700", color: "var(--text-primary)" }}>{title}</span>
       </div>
       <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -135,7 +135,7 @@ export default function ApplicationForm() {
     setFormData(prev => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
-  const focusStyle = name => name === focusedField ? { border: "1.5px solid #d97706" } : {};
+  const focusStyle = name => name === focusedField ? { border: "1.5px solid #a8662b" } : {};
 
   const handleOpenReview = e => {
     e.preventDefault();
@@ -178,7 +178,7 @@ export default function ApplicationForm() {
       if (result?.success) {
         localStorage.removeItem("pendingApplicationDogId");
         localStorage.removeItem("pendingApplicationDogName");
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ["#d97706", "#fde6cf", "#10b981", "#fff"] });
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ["#a8662b", "#fde6cf", "#10b981", "#fff"] });
         addToast("Application submitted successfully!", "success");
         setTimeout(() => navigate("/applications"), 1200);
       } else {
@@ -203,7 +203,7 @@ export default function ApplicationForm() {
   const profileFilled = Object.values(profileToFormDefaults()).some(v => v && v !== "No" && v !== "Single Family Home" && v !== "No yard");
 
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "0 0 100px 0", fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "0 0 100px 0", fontFamily: "var(--font-sans)" }}>
 
       {/* Header */}
       <div style={{ marginBottom: "28px" }}>
@@ -337,8 +337,8 @@ export default function ApplicationForm() {
                 { name: "agreeToHomeVisit", text: "I agree to a home visit if requested by the shelter" },
                 { name: "agreeToFee",       text: "I understand that an adoption fee may apply" },
               ].map(({ name, text }) => (
-                <label key={name} style={{ display: "flex", alignItems: "center", gap: "14px", cursor: "pointer", padding: "14px 18px", borderRadius: "12px", border: `1px solid ${formData[name] ? "#d97706" : "#e5ddd6"}`, background: formData[name] ? "var(--brand-soft)" : "white", transition: "all 0.15s" }}>
-                  <input type="checkbox" name={name} checked={formData[name]} onChange={handleChange} style={{ width: "18px", height: "18px", accentColor: "#d97706", flexShrink: 0 }} />
+                <label key={name} style={{ display: "flex", alignItems: "center", gap: "14px", cursor: "pointer", padding: "14px 18px", borderRadius: "12px", border: `1px solid ${formData[name] ? "#a8662b" : "#e5ddd6"}`, background: formData[name] ? "var(--brand-soft)" : "white", transition: "all 0.15s" }}>
+                  <input type="checkbox" name={name} checked={formData[name]} onChange={handleChange} style={{ width: "18px", height: "18px", accentColor: "#a8662b", flexShrink: 0 }} />
                   <span style={{ fontSize: "14px", fontWeight: "500", color: formData[name] ? "#92400e" : "#2f241d" }}>{text} <span style={{ color: "#ef4444" }}>*</span></span>
                 </label>
               ))}
@@ -347,7 +347,7 @@ export default function ApplicationForm() {
 
           <button
             type="submit"
-            style={{ width: "100%", padding: "16px", borderRadius: "14px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(217,119,6,0.28)" }}
+            style={{ width: "100%", padding: "16px", borderRadius: "14px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.28)" }}
           >
             Review Application →
           </button>
@@ -363,7 +363,7 @@ export default function ApplicationForm() {
             <div style={{ padding: "18px 20px" }}>
               <p style={{ margin: "0 0 2px 0", fontSize: "11px", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Applying for</p>
               <h3 style={{ margin: "0 0 4px 0", fontSize: "20px", fontWeight: "800", color: "var(--text-primary)" }}>{targetDog.name}</h3>
-              <p style={{ margin: 0, fontSize: "13px", color: "#d97706", fontWeight: "600" }}>{targetDog.breed}</p>
+              <p style={{ margin: 0, fontSize: "13px", color: "#a8662b", fontWeight: "600" }}>{targetDog.breed}</p>
             </div>
           </div>
 
@@ -419,7 +419,7 @@ export default function ApplicationForm() {
               <button onClick={() => setShowReview(false)} style={{ flex: 1, padding: "14px", borderRadius: "12px", border: "1px solid #e5ddd6", background: "var(--card-bg)", fontWeight: "700", fontSize: "15px", cursor: "pointer", color: "var(--text-primary)" }}>
                 ← Edit
               </button>
-              <button onClick={handleFinalSubmit} disabled={submitting} style={{ flex: 2, padding: "14px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", boxShadow: "0 4px 12px rgba(217,119,6,0.3)", opacity: submitting ? 0.7 : 1 }}>
+              <button onClick={handleFinalSubmit} disabled={submitting} style={{ flex: 2, padding: "14px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", boxShadow: "0 4px 12px rgba(168, 102, 43,0.3)", opacity: submitting ? 0.7 : 1 }}>
                 {submitting ? "Submitting…" : "Submit Application"}
               </button>
             </div>

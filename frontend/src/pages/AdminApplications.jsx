@@ -12,7 +12,7 @@ const A = {
   bg:     '#0a0a0a',
   card:   '#111111',
   border: '#1a1a1a',
-  red:    '#d97706',
+  red:    '#a8662b',
   text:   '#f0f0f0',
   muted:  '#777777',
   subtle: '#444444',
@@ -174,7 +174,7 @@ export default function AdminApplications() {
                 >
                   {tab.label}
                   <span style={{
-                    background: active ? 'rgba(217,119,6,0.2)' : '#1a1a1a',
+                    background: active ? 'rgba(168, 102, 43,0.2)' : '#1a1a1a',
                     color: active ? '#fbbf24' : A.subtle,
                     padding:'1px 7px', borderRadius:'10px', fontSize:'11px', fontWeight:'700',
                   }}>

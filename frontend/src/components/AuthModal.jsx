@@ -140,7 +140,7 @@ color: "var(--text-muted)",
 switchBtn: {
 border: "none",
 background: "transparent",
-color: "#d97706",
+color: "#a8662b",
 cursor: "pointer",
 padding: 0,
 fontWeight: "600",

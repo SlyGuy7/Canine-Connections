@@ -140,7 +140,7 @@ export default function Register() {
   const getStrengthColor = () => {
     if (strength === 0) return "#dcc8b7"; 
     if (strength === 1) return "#ef4444"; 
-    if (strength === 2) return "#f59e0b"; 
+    if (strength === 2) return "#c4884a"; 
     if (strength === 3) return "#fbbf24"; 
     return "#22c55e"; 
   };
@@ -335,7 +335,7 @@ const styles = {
     top: "10px",
     fontSize: "12px",
     fontWeight: "700",
-    color: "#d97706",
+    color: "#a8662b",
     cursor: "pointer",
     userSelect: "none",
   },
@@ -356,13 +356,13 @@ const styles = {
     padding: "13px 16px",
     borderRadius: "12px",
     border: "none",
-    background: "#d97706",
+    background: "#a8662b",
     color: "#fff",
     fontWeight: "700",
     fontSize: "16px",
     cursor: "pointer",
     marginTop: "10px",
-    boxShadow: "0 10px 24px rgba(217, 119, 6, 0.22)",
+    boxShadow: "0 10px 24px rgba(168, 102, 43, 0.22)",
   },
   error: {
     background: "var(--danger-soft)",
@@ -383,7 +383,7 @@ const styles = {
   },
   identityTitle: {
     fontSize: "16px",
-    color: "#d97706",
+    color: "#a8662b",
     marginBottom: "8px",
     marginTop: 0,
   },

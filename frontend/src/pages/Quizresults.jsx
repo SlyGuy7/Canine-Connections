@@ -130,7 +130,7 @@ export default function QuizResults() {
       <div style={{ ...WRAPPER, textAlign: "center", paddingTop: "80px" }}>
         <div style={{ fontSize: "64px", marginBottom: "16px" }}>🐾</div>
         <h2 style={{ margin: "0 0 8px 0", color: "var(--text-primary)" }}>{error}</h2>
-        <button onClick={() => navigate("/quiz")} style={{ marginTop: "20px", padding: "12px 28px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}>
+        <button onClick={() => navigate("/quiz")} style={{ marginTop: "20px", padding: "12px 28px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}>
           Take the Quiz
         </button>
       </div>
@@ -214,7 +214,7 @@ export default function QuizResults() {
                       <p style={{ margin: "0 0 2px 0", fontSize: "14px", color: "var(--text-muted)" }}>{dog.breed}</p>
                       <p style={{ margin: "0 0 16px 0", fontSize: "13px", color: "var(--text-subtle)" }}>{dog.age_years} yr · {dog.size} · {dog.energy_level}</p>
                       <div style={{ display: "flex", gap: "8px", marginTop: "auto" }}>
-                        <button onClick={() => navigate(`/dogs/${dog.dog_id}`)} style={{ flex: 2, padding: "11px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
+                        <button onClick={() => navigate(`/dogs/${dog.dog_id}`)} style={{ flex: 2, padding: "11px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}>
                           View Profile
                         </button>
                         <button

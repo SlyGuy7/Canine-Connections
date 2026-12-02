@@ -11,57 +11,59 @@
 /* ── Design tokens ──────────────────────────────────────────────────────────
    Light theme by default; data-theme="dark" on <html> (set in Sidebar.jsx) swaps them. */
 :root {
-  --font-sans:    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans:    "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
 
-  --brand:        #d97706;   /* amber — buttons, links, highlights */
-  --brand-strong: #b45309;
-  --brand-soft:   #fdf0e1;
-  --ink:          #231a14;   /* darkest text / hero backgrounds */
+  --brand:        #a8662b;   /* matte amber — buttons, highlights (white text passes AA) */
+  --brand-strong: #8a5526;
+  --brand-soft:   #f0e3d1;
+  --ink:          #2b231d;   /* darkest text / hero backgrounds */
 
-  --bg-primary:   #fffaf5;
-  --bg-secondary: #f8f1e9;
-  --border:       #ecdccd;
-  --text-primary: #2a1f18;
-  --text-muted:   #6f5848;
-  --text-subtle:  #a8a29e;
-  --card-bg:      #ffffff;
-  --sidebar-bg:   #ffffff;
+  --bg-primary:   #f7f3ec;
+  --bg-secondary: #efe8de;
+  --border:       #e0d5c6;
+  --text-primary: #2b241e;
+  --text-muted:   #6b5d50;
+  --text-subtle:  #9c9084;
+  --card-bg:      #fbf9f5;
+  --sidebar-bg:   #fbf9f5;
 
-  --success-soft:  #f0fdf4;
-  --success-border: #bbf7d0;
-  --warning-soft:  #fef3c7;
-  --danger-soft:   #fff1f2;
-  --danger-border: #fecaca;
-  --info-soft:     #eff6ff;
+  --success-soft:  #e9efe4;
+  --success-border: #c5d3bb;
+  --warning-soft:  #f3e7cf;
+  --danger-soft:   #f5e4e0;
+  --danger-border: #e3c3bb;
+  --info-soft:     #e6eaec;
 
   --radius-sm: 10px;
   --radius:    16px;
   --radius-lg: 24px;
-  --shadow-sm: 0 1px 2px rgba(42, 31, 24, 0.06), 0 1px 3px rgba(42, 31, 24, 0.04);
-  --shadow:    0 4px 12px rgba(42, 31, 24, 0.06), 0 12px 32px rgba(42, 31, 24, 0.06);
-  --shadow-lg: 0 24px 60px rgba(42, 31, 24, 0.16);
-  --ring:      0 0 0 3px rgba(217, 119, 6, 0.35);
+  /* Matte: shadows are faint and short, never glossy. */
+  --shadow-sm: 0 1px 2px rgba(43, 36, 30, 0.05);
+  --shadow:    0 2px 8px rgba(43, 36, 30, 0.06);
+  --shadow-lg: 0 12px 32px rgba(43, 36, 30, 0.10);
+  --ring:      0 0 0 3px rgba(168, 102, 43, 0.35);
 
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --brand-soft:   #3a2614;
-  --bg-primary:   #17110d;
-  --bg-secondary: #1f1712;
-  --border:       #3a2c22;
-  --text-primary: #f5ece4;
-  --text-muted:   #b89e8f;
-  --text-subtle:  #8a7566;
-  --card-bg:      #241a14;
-  --sidebar-bg:   #1b140f;
-  --success-soft:  #13271b;
-  --success-border: #1f4d31;
-  --warning-soft:  #332710;
-  --danger-soft:   #34181b;
-  --danger-border: #5c2429;
-  --info-soft:     #16213a;
+  --brand-strong: #c4884a;   /* links on dark backgrounds */
+  --brand-soft:   #3a2a1c;
+  --bg-primary:   #1a1613;
+  --bg-secondary: #221d19;
+  --border:       #3a322a;
+  --text-primary: #ede4da;
+  --text-muted:   #b3a493;
+  --text-subtle:  #8a7d6f;
+  --card-bg:      #262019;
+  --sidebar-bg:   #1e1a16;
+  --success-soft:  #1f2a1f;
+  --success-border: #34482f;
+  --warning-soft:  #2e2618;
+  --danger-soft:   #33201d;
+  --danger-border: #523029;
+  --info-soft:     #1f2529;
   color-scheme: dark;
 }
 
@@ -94,7 +96,7 @@ h4, h5, h6 { font-family: var(--font-sans); letter-spacing: -0.01em; }
 
 img { max-width: 100%; }
 a { color: var(--brand-strong); }
-::selection { background: rgba(217, 119, 6, 0.22); }
+::selection { background: rgba(168, 102, 43, 0.22); }
 
 /* Keyboard focus is always visible; mouse clicks don't draw rings. */
 :focus-visible { outline: none; box-shadow: var(--ring); border-radius: 8px; }
@@ -172,7 +174,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
   min-height: 100vh;
   background: #f7efe7;
   position: relative;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Top Right Navigation */
@@ -202,7 +204,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
   padding: 12px 24px;
   border-radius: 12px;
   border: none;
-  background: #d97706;
+  background: #a8662b;
   color: #fff;
   cursor: pointer;
   font-weight: 600;
@@ -288,7 +290,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 }
 
 .form-modal, .dog-modal {
-  background: #fffaf5;
+  background: #f7f3ec;
   border-radius: 24px;
   position: relative;
   box-shadow: 0 24px 70px rgba(0,0,0,0.28);
@@ -346,7 +348,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 40px; }
 .stat-card { background: white; padding: 30px; border-radius: 20px; text-align: center; cursor: pointer; border: 1px solid #efdfd1; transition: 0.2s; }
 .stat-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
-.stat-number { font-size: 28px; font-weight: bold; color: #d97706; margin: 10px 0; }
+.stat-number { font-size: 28px; font-weight: bold; color: #a8662b; margin: 10px 0; }
 .stat-label { color: #6f5848; font-weight: 600; }
 
 /* Dog grid */
@@ -363,7 +365,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 12px; border: 1px solid transparent; font-weight: 600; font-size: 14.5px; cursor: pointer; transition: background 0.15s, box-shadow 0.15s, transform 0.15s; }
 .btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--brand); color: white; box-shadow: 0 1px 2px rgba(180, 83, 9, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+.btn-primary { background: var(--brand); color: white; }
 .btn-primary:hover { background: var(--brand-strong); }
 .btn-secondary { background: var(--card-bg); color: var(--text-primary); border-color: var(--border); }
 .btn-secondary:hover { background: var(--bg-secondary); }
@@ -408,7 +410,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 
 .featured-info p {
   margin: 5px 0 0;
-  color: #d97706;
+  color: #a8662b;
   font-weight: 700;
   font-size: 14px;
 }
@@ -517,7 +519,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #d97706;
+  color: #a8662b;
   font-size: 20px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
@@ -618,7 +620,7 @@ html, body { overflow-x: hidden; }
 }
 .brand-mark__icon {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
-  background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.45);
+  background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(168, 102, 43, 0.45);
 }
 
 .nav-user {

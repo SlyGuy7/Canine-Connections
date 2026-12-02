@@ -98,7 +98,7 @@ export default function Applications() {
         </div>
         <button
           onClick={() => navigate("/browse-dogs")}
-          style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", boxShadow: "0 4px 12px rgba(217,119,6,0.25)", whiteSpace: "nowrap" }}
+          style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", boxShadow: "0 4px 12px rgba(168, 102, 43,0.25)", whiteSpace: "nowrap" }}
         >
           + New Application
         </button>
@@ -134,7 +134,7 @@ export default function Applications() {
           <br />
           <button
             onClick={() => navigate("/browse-dogs")}
-            style={{ padding: "14px 36px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(217,119,6,0.3)" }}
+            style={{ padding: "14px 36px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.3)" }}
           >
             Find a Dog
           </button>
@@ -176,13 +176,13 @@ export default function Applications() {
                       return (
                         <React.Fragment key={s}>
                           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-                            <div style={{ width: "36px", height: "36px", borderRadius: "50%", background: rejected ? "var(--danger-soft)" : done ? "var(--brand-soft)" : "#f5ede4", border: `2px solid ${rejected ? "#ef4444" : done ? "#d97706" : "#e5d5c5"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", transition: "all 0.3s" }}>
+                            <div style={{ width: "36px", height: "36px", borderRadius: "50%", background: rejected ? "var(--danger-soft)" : done ? "var(--brand-soft)" : "#f5ede4", border: `2px solid ${rejected ? "#ef4444" : done ? "#a8662b" : "#e5d5c5"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "16px", transition: "all 0.3s" }}>
                               {rejected ? "✕" : done ? <PawPrint size={20} /> : "○"}
                             </div>
-                            <span style={{ fontSize: "10px", fontWeight: done ? "700" : "500", color: done ? "#d97706" : "#c4a98e", whiteSpace: "nowrap" }}>{s}</span>
+                            <span style={{ fontSize: "10px", fontWeight: done ? "700" : "500", color: done ? "#a8662b" : "#c4a98e", whiteSpace: "nowrap" }}>{s}</span>
                           </div>
                           {!isLast && (
-                            <div style={{ flex: 1, height: "2px", background: i < step ? "#d97706" : "#f3e8de", margin: "0 4px", marginBottom: "20px", transition: "background 0.3s" }} />
+                            <div style={{ flex: 1, height: "2px", background: i < step ? "#a8662b" : "#f3e8de", margin: "0 4px", marginBottom: "20px", transition: "background 0.3s" }} />
                           )}
                         </React.Fragment>
                       );
@@ -207,9 +207,9 @@ export default function Applications() {
                   </button>
                   <button
                     onClick={() => setViewApp(app)}
-                    style={{ padding: "10px 20px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", transition: "background 0.15s" }}
-                    onMouseEnter={e => e.currentTarget.style.background = "#b45309"}
-                    onMouseLeave={e => e.currentTarget.style.background = "#d97706"}
+                    style={{ padding: "10px 20px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer", transition: "background 0.15s" }}
+                    onMouseEnter={e => e.currentTarget.style.background = "#8a5526"}
+                    onMouseLeave={e => e.currentTarget.style.background = "#a8662b"}
                   >
                     Details
                   </button>
@@ -261,7 +261,7 @@ export default function Applications() {
               </button>
               <button
                 onClick={() => setViewApp(null)}
-                style={{ flex: 1, padding: "12px", borderRadius: "10px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}
+                style={{ flex: 1, padding: "12px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "14px", cursor: "pointer" }}
               >
                 Close
               </button>

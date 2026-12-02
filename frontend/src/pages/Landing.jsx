@@ -2,71 +2,53 @@
 // from the backend, never hard-coded marketing figures.
 import React, { useEffect, useEffectEvent, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import {
-  ArrowRight, BadgeCheck, CircleCheck, HeartHandshake, MapPin, MessageCircle, Plus,
-  Search, ShieldCheck, Stethoscope, Wallet,
-} from "lucide-react"
+import { Search } from "lucide-react"
 import PublicLayout from "../site/PublicLayout"
 import DogCard, { DogCardSkeleton } from "../site/DogCard"
 import { useAuthModal } from "../site/authModal"
-import { FAQS, PHOTOS, STEPS } from "../site/content"
+import { useSavedDogs } from "../site/useSavedDogs"
+import { PHOTOS, STEPS } from "../site/content"
 import { useDataCache } from "../context/dataCache"
 import { sendMessage } from "../services/messaging"
 import { hasUserSession } from "../services/auth"
 
-const SIZE_TILES = [
-  { key: "small",  label: "Small dogs",  text: "Under 25 lb" },
-  { key: "medium", label: "Medium dogs", text: "25–60 lb" },
-  { key: "large",  label: "Large dogs",  text: "60 lb and up" },
-  { key: "puppy",  label: "Puppies",     text: "Up to a year old" },
-]
+const FEATURED_COUNT = 5 // one large card and four small ones fill the grid exactly
 
-const WHY = [
-  { icon: Wallet,         title: "Free to use",           text: "No fees to browse, message shelters or apply. Shelters set their own adoption fees." },
-  { icon: Stethoscope,    title: "Health-checked dogs",    text: "Listed dogs are vaccinated and vet-checked by their shelter before they go home." },
-  { icon: ShieldCheck,    title: "Verified adopters",      text: "ID verification and a single application process give shelters confidence to say yes." },
-  { icon: HeartHandshake, title: "Support after adoption", text: "A journal for your dog's milestones and care guides for the first weeks at home." },
-]
+// Unsplash serves any width; let the browser pick (smaller files on phones).
+const srcSet = (url) => [640, 960, 1400].map(w => `${url.replace(/([?&])w=\d+/, `$1w=${w}`)} ${w}w`).join(", ")
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 function HomeContent() {
   const navigate = useNavigate()
   const { openAuth } = useAuthModal()
   const loggedIn = hasUserSession()
   const { getDogs, getShelters } = useDataCache()
+  const { savedIds, toggleSave } = useSavedDogs()
   const [dogs, setDogs] = useState(null)
   const [shelters, setShelters] = useState([])
   const [stories, setStories] = useState([])
-  const [resources, setResources] = useState([])
   const [search, setSearch] = useState({ size: "All", age: "All", good: "" })
 
   const load = useEffectEvent(async () => {
     // Each section degrades on its own if the backend is unreachable.
-    const [d, s, st, r] = (await Promise.allSettled([
+    const [d, s, st] = (await Promise.allSettled([
       getDogs(), getShelters(),
       sendMessage("request.stories.list", { limit: 3 }),
-      sendMessage("request.resources.list", { limit: 3 }),
     ])).map(p => p.value)
     setDogs(d || [])
     setShelters(s || [])
     setStories(st?.stories || [])
-    setResources((r?.resources || []).slice(0, 3))
   })
   useEffect(() => { load() }, [])
 
-  const featured = useMemo(() => (dogs || []).slice(0, 8), [dogs])
-  const states = useMemo(() => new Set(shelters.map(s => s.state).filter(Boolean)).size, [shelters])
-  // One photo per size tile, never reusing a dog already shown on another tile.
-  const tilePhotos = useMemo(() => {
-    const used = new Set()
-    const pick = (test) => {
-      const dog = (dogs || []).find(d => d.image && !used.has(d.dog_id) && test(d))
-      if (dog) used.add(dog.dog_id)
-      return dog?.image || null
-    }
-    const puppy = pick(d => Number(d.age_years) <= 1)
-    return { puppy, small: pick(d => d.size === "small"), medium: pick(d => d.size === "medium"), large: pick(d => d.size === "large" || d.size === "extra_large") }
+  // Lead with a dog that has a photo, so the large card is never empty.
+  const featured = useMemo(() => {
+    const list = dogs || []
+    const lead = list.find(d => d.image || d.photos)
+    return lead ? [lead, ...list.filter(d => d !== lead)].slice(0, FEATURED_COUNT) : list.slice(0, FEATURED_COUNT)
   }, [dogs])
-  const tilePhoto = (key) => tilePhotos[key]
+  const states = useMemo(() => new Set(shelters.map(s => s.state).filter(Boolean)).size, [shelters])
 
   function submitSearch(e) {
     e.preventDefault()
@@ -78,18 +60,21 @@ function HomeContent() {
   }
 
   const startQuiz = () => (loggedIn ? navigate("/quiz") : openAuth("register"))
+  const [leadStory, ...moreStories] = stories
+  const storyName = (s) => [s.first_name, s.last_name].filter(Boolean).join(" ") || "An adopter"
 
   return (
     <>
       {/* ── Hero ── */}
       <section className="s-hero">
         <div className="s-container s-hero__grid">
-          <div>
-            <span className="s-eyebrow">Rescue dog adoption</span>
-            <h1 className="s-h1">Find the dog that fits your life.</h1>
+          <div className="s-hero__text">
+            <h1 className="s-h1">Every dog here is waiting at a shelter near you.</h1>
             <p className="s-lead">
-              Every adoptable dog from our partner shelters, in one place. Search by what matters to
-              you, take a two-minute match quiz, and apply online for free.
+              {dogs && dogs.length > 0 && shelters.length > 0
+                ? `${plural(dogs.length, "dog", "dogs")} at ${plural(shelters.length, "rescue", "rescues")} in ${plural(states, "state", "states")} need homes right now. `
+                : "Rescue dogs from our partner shelters, all in one place. "}
+              Tell us about your home and we'll show you who fits.
             </p>
 
             <form className="s-search" onSubmit={submitSearch} aria-label="Search dogs">
@@ -124,261 +109,93 @@ function HomeContent() {
                     <option value="apartment">Apartment living</option>
                   </select>
                 </div>
-                <button type="submit" className="btn btn-primary btn-lg"><Search size={18} /> Search</button>
+                <button type="submit" className="btn btn-primary btn-lg"><Search size={18} aria-hidden="true" /> Search dogs</button>
               </div>
-              <p className="s-search__hint">Not sure what you're looking for? <button type="button" onClick={startQuiz} className="s-link" style={{ background: "none", border: 0, padding: 0, fontSize: 13 }}>Take the match quiz</button></p>
             </form>
 
-            <div className="s-trust">
-              <span className="s-trust__item"><BadgeCheck size={18} /> Free to apply</span>
-              <span className="s-trust__item"><ShieldCheck size={18} /> Verified shelters</span>
-              <span className="s-trust__item"><MessageCircle size={18} /> Message shelters directly</span>
-            </div>
+            <p className="s-hero__note">
+              Browsing, messaging shelters and applying cost nothing. Shelters vet-check every dog
+              they list, and adopters verify their ID once, so shelters can say yes sooner.
+            </p>
           </div>
 
-          <div className="s-hero__media">
-            <img className="s-hero__photo" src={PHOTOS.hero} alt="A corgi and a terrier running down a trail at sunset" />
-            {dogs && dogs.length > 0 && (
-              <div className="s-hero__badge">
-                <span className="s-hero__badge-icon"><HeartHandshake size={22} /></span>
-                <div><strong>{dogs.length} dogs</strong><span>looking for a home right now</span></div>
-              </div>
-            )}
-          </div>
+          <img className="s-hero__photo" src={PHOTOS.hero} srcSet={srcSet(PHOTOS.hero)} sizes="(max-width: 960px) 100vw, 560px" alt="A corgi and a terrier running down a trail at sunset" fetchPriority="high" />
         </div>
       </section>
 
-      {/* ── Live numbers ── */}
-      <section className="s-section--tight" style={{ paddingTop: 0 }}>
+      {/* ── Featured dogs: one large, four small ── */}
+      <section className="s-featured">
         <div className="s-container">
-          <div className="s-stats">
-            <div className="s-stat"><div className="s-stat__value">{dogs ? dogs.length : "—"}</div><div className="s-stat__label">Dogs available now</div></div>
-            <div className="s-stat"><div className="s-stat__value">{shelters.length || "—"}</div><div className="s-stat__label">Partner shelters</div></div>
-            <div className="s-stat"><div className="s-stat__value">{states || "—"}</div><div className="s-stat__label">States covered</div></div>
-            <div className="s-stat"><div className="s-stat__value">$0</div><div className="s-stat__label">To browse and apply</div></div>
+          <div className="s-featured__head">
+            <h2 className="s-h2">A few of the dogs waiting today</h2>
+            <Link to="/browse-dogs" className="s-link">See all {dogs?.length || ""} dogs</Link>
           </div>
-        </div>
-      </section>
-
-      {/* ── Featured dogs ── */}
-      <section className="s-section" style={{ paddingTop: 48 }}>
-        <div className="s-container">
-          <div className="s-section-head">
-            <div>
-              <span className="s-eyebrow">Available now</span>
-              <h2 className="s-h2">Meet some of our dogs</h2>
-              <p className="s-lead">Each one is waiting at a partner shelter near you.</p>
-            </div>
-            <Link to="/browse-dogs" className="s-link">View all {dogs?.length || ""} dogs <ArrowRight size={16} /></Link>
-          </div>
-          <div className="s-grid s-grid--4">
+          <div className="s-featured__grid">
             {dogs === null
-              ? Array.from({ length: 8 }, (_, i) => <DogCardSkeleton key={i} />)
-              : featured.map(dog => <DogCard key={dog.dog_id} dog={dog} />)}
+              ? Array.from({ length: FEATURED_COUNT }, (_, i) => <DogCardSkeleton key={i} large={i === 0} />)
+              : featured.map((dog, i) => <DogCard key={dog.dog_id} dog={dog} large={i === 0} saved={savedIds.has(dog.dog_id)} onToggleSave={toggleSave} />)}
           </div>
+          {dogs && dogs.length === 0 && (
+            <p className="s-muted">We couldn't load the dogs just now. <Link to="/browse-dogs" className="s-link">Try the full list</Link></p>
+          )}
         </div>
       </section>
 
-      {/* ── Browse by size ── */}
-      <section className="s-section s-section--tint">
-        <div className="s-container">
-          <div className="s-section-head">
-            <div>
-              <span className="s-eyebrow">Browse</span>
-              <h2 className="s-h2">Start with the right size</h2>
-            </div>
-          </div>
-          <div className="s-grid s-grid--4">
-            {SIZE_TILES.map(tile => (
-              <Link key={tile.key} className="s-tile" to={tile.key === "puppy" ? "/browse-dogs?age=Puppy" : `/browse-dogs?size=${tile.key}`}>
-                {tilePhoto(tile.key) ? <img src={tilePhoto(tile.key)} alt="" loading="lazy" /> : <div className="s-skeleton" style={{ width: "100%", height: "100%" }} />}
-                <div className="s-tile__label"><strong>{tile.label}</strong><span>{tile.text}</span></div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── How it works ── */}
-      <section className="s-section" id="how-it-works">
-        <div className="s-container">
-          <div className="s-section-head">
-            <div>
-              <span className="s-eyebrow">How it works</span>
-              <h2 className="s-h2">From first look to forever home</h2>
-            </div>
-            <Link to="/how-it-works" className="s-link">Learn more <ArrowRight size={16} /></Link>
-          </div>
-          <div className="s-steps">
-            {STEPS.map((step, i) => (
-              <div className="s-step" key={step.title}>
-                <div className="s-step__num">{i + 1}</div>
-                <h3 className="s-h3">{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Match quiz ── */}
-      <section className="s-section s-section--tint">
-        <div className="s-container s-split">
-          <div className="s-split__media"><img src={PHOTOS.quiz} alt="An Australian Shepherd looking at the camera on a beach" loading="lazy" /></div>
+      {/* ── Match quiz, with the four steps ── */}
+      <section className="s-band">
+        <div className="s-container s-band__grid">
+          <img className="s-band__photo" src={PHOTOS.quiz} srcSet={srcSet(PHOTOS.quiz)} sizes="(max-width: 860px) 100vw, 45vw" alt="An Australian Shepherd looking at the camera on a beach" loading="lazy" />
           <div>
-            <span className="s-eyebrow">Match quiz</span>
-            <h2 className="s-h2">Not sure where to start? Let us suggest a few dogs.</h2>
-            <p className="s-lead">Five questions about your home, schedule and household. We compare your answers with every available dog and show you the best fits.</p>
-            <ul className="s-checklist">
-              <li><CircleCheck size={20} /> Takes about two minutes</li>
-              <li><CircleCheck size={20} /> Matches on energy, size, space and who you live with</li>
-              <li><CircleCheck size={20} /> Save your matches and compare them later</li>
-            </ul>
-            <button className="btn btn-dark btn-lg" onClick={startQuiz}>Take the quiz <ArrowRight size={18} /></button>
+            <h2 className="s-h2">Not sure what you want yet?</h2>
+            <p className="s-band__text">
+              Answer five questions about your home, your schedule and who you live with. We'll compare
+              your answers with every dog listed and pick out the ones that fit.
+            </p>
+            <button className="btn btn-primary btn-lg" onClick={startQuiz}>Take the match quiz</button>
+            <ol className="s-band__steps" aria-label="How adopting works">
+              {STEPS.map(step => <li key={step.title}>{step.title}</li>)}
+            </ol>
+            <Link to="/how-it-works" className="s-band__more">How adopting works</Link>
           </div>
         </div>
       </section>
 
-      {/* ── Why ── */}
-      <section className="s-section">
-        <div className="s-container">
-          <div className="s-section-head">
-            <div>
-              <span className="s-eyebrow">Why Canine Connections</span>
-              <h2 className="s-h2">Adoption, without the runaround</h2>
-            </div>
-          </div>
-          <div className="s-grid s-grid--2" style={{ gap: 40 }}>
-            {WHY.map(item => (
-              <div className="s-feature" key={item.title}>
-                <span className="s-feature__icon"><item.icon size={22} /></span>
-                <div><h3 className="s-h3">{item.title}</h3><p>{item.text}</p></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Stories ── */}
-      {stories.length > 0 && (
-        <section className="s-section s-section--tint">
-          <div className="s-container">
-            <div className="s-section-head">
-              <div>
-                <span className="s-eyebrow">Success stories</span>
-                <h2 className="s-h2">Families who found their match</h2>
-              </div>
-              <Link to="/success-stories" className="s-link">Read more stories <ArrowRight size={16} /></Link>
-            </div>
-            <div className="s-grid s-grid--3">
-              {stories.map(story => {
-                const name = [story.first_name, story.last_name].filter(Boolean).join(" ") || "Adopter"
-                return (
-                  <figure className="s-quote" key={story.story_id} style={{ margin: 0 }}>
-                    <h3 className="s-h3" style={{ margin: 0 }}>{story.title}</h3>
-                    <blockquote>“{story.story}”</blockquote>
-                    <figcaption className="s-quote__who">
-                      <span className="s-avatar">{name.charAt(0)}</span>
-                      <div><strong>{name}</strong><span>Adopted through Canine Connections</span></div>
-                    </figcaption>
-                  </figure>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── Shelters ── */}
-      {shelters.length > 0 && (
-        <section className="s-section">
-          <div className="s-container">
-            <div className="s-section-head">
-              <div>
-                <span className="s-eyebrow">Partner shelters</span>
-                <h2 className="s-h2">The rescues behind every listing</h2>
-                <p className="s-lead">Independent shelters and foster networks across {states} states.</p>
-              </div>
-              <Link to="/shelters" className="s-link">See all shelters <ArrowRight size={16} /></Link>
-            </div>
-            <div className="s-grid s-grid--3">
-              {shelters.slice(0, 6).map(s => (
-                <Link key={s.shelter_id} to={`/shelters/${s.shelter_id}`} className="s-card">
-                  <div className="s-card__body">
-                    <h3 className="s-h3" style={{ marginBottom: 2 }}>{s.name}</h3>
-                    <span className="s-muted" style={{ fontSize: 14, display: "flex", alignItems: "center", gap: 6 }}><MapPin size={14} /> {[s.city, s.state].filter(Boolean).join(", ")}</span>
-                    {s.description && <p className="s-muted" style={{ margin: "10px 0 0", fontSize: 14.5, lineHeight: 1.6 }}>{s.description}</p>}
-                  </div>
-                </Link>
+      {/* ── Success stories: one pull quote, two short ones ── */}
+      {leadStory && (
+        <section className="s-stories">
+          <div className="s-container s-stories__grid">
+            <figure className="s-stories__lead">
+              <blockquote>{leadStory.story}</blockquote>
+              <figcaption>{storyName(leadStory)}</figcaption>
+            </figure>
+            <div className="s-stories__side">
+              <h2 className="s-h3">Dogs who went home</h2>
+              {moreStories.map(story => (
+                <figure className="s-stories__small" key={story.story_id}>
+                  <blockquote>{story.story}</blockquote>
+                  <figcaption>{storyName(story)}</figcaption>
+                </figure>
               ))}
+              <Link to="/success-stories" className="s-link">Read more stories</Link>
             </div>
           </div>
         </section>
       )}
 
-      {/* ── Resources ── */}
-      {resources.length > 0 && (
-        <section className="s-section s-section--tint">
-          <div className="s-container">
-            <div className="s-section-head">
-              <div>
-                <span className="s-eyebrow">Care guides</span>
-                <h2 className="s-h2">Get ready for day one</h2>
-              </div>
-              <Link to="/resources" className="s-link">All guides <ArrowRight size={16} /></Link>
-            </div>
-            <div className="s-grid s-grid--3">
-              {resources.map(r => (
-                <a key={r.resource_id} href={r.url} target="_blank" rel="noreferrer" className="s-card">
-                  <div className="s-card__body">
-                    <span className="s-chip" style={{ alignSelf: "flex-start", textTransform: "capitalize" }}>{r.category}</span>
-                    <h3 className="s-h3" style={{ marginTop: 8 }}>{r.title}</h3>
-                    <p className="s-muted" style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6 }}>{r.description}</p>
-                  </div>
-                </a>
-              ))}
-            </div>
+      {/* ── Closing ── */}
+      <section className="s-closing">
+        <div className="s-container"><div className="s-closing__inner">
+          <h2 className="s-h2">Found someone you'd like to meet?</h2>
+          <p className="s-lead">Make a free account to save the dogs you like and apply to their shelters.</p>
+          <div className="s-closing__actions">
+            {loggedIn ? (
+              <button className="btn btn-primary btn-lg" onClick={() => navigate("/dashboard")}>Go to my dashboard</button>
+            ) : (
+              <button className="btn btn-primary btn-lg" onClick={() => openAuth("register")}>Create free account</button>
+            )}
+            <Link to="/browse-dogs" className="s-link">Or keep browsing</Link>
           </div>
-        </section>
-      )}
-
-      {/* ── FAQ ── */}
-      <section className="s-section">
-        <div className="s-container s-container--narrow">
-          <div className="s-section-head s-section-head--center">
-            <span className="s-eyebrow">FAQ</span>
-            <h2 className="s-h2">Questions, answered</h2>
-          </div>
-          <div className="s-faq">
-            {FAQS.slice(0, 5).map(item => (
-              <details key={item.q}>
-                <summary>{item.q}<Plus size={20} /></summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
-          <p style={{ textAlign: "center", marginTop: 28 }}><Link to="/faq" className="s-link">See all questions <ArrowRight size={16} /></Link></p>
-        </div>
-      </section>
-
-      {/* ── Call to action ── */}
-      <section className="s-section" style={{ paddingTop: 0 }}>
-        <div className="s-container">
-          <div className="s-cta">
-            <div>
-              <h2 className="s-h2">Ready to meet your match?</h2>
-              <p>Create a free account to save dogs, take the quiz and apply in minutes.</p>
-            </div>
-            <div className="s-cta__actions">
-              {loggedIn ? (
-                <button className="btn btn-light btn-lg" onClick={() => navigate("/dashboard")}>Go to my dashboard</button>
-              ) : (
-                <button className="btn btn-light btn-lg" onClick={() => openAuth("register")}>Create free account</button>
-              )}
-              <button className="btn btn-outline-light btn-lg" onClick={() => navigate("/browse-dogs")}>Browse dogs</button>
-            </div>
-          </div>
-        </div>
+        </div></div>
       </section>
     </>
   )

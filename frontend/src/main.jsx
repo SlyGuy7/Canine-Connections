@@ -50,7 +50,7 @@ const AdminDogs       = lazy(() => import("./pages/AdminDogs.jsx"))
 function PageLoader() {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "var(--bg-primary)" }}>
-      <div style={{ width: "36px", height: "36px", border: "3px solid #f3e8de", borderTopColor: "#d97706", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+      <div style={{ width: "36px", height: "36px", border: "3px solid #f3e8de", borderTopColor: "#a8662b", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
     </div>
   )
 }

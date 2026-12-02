@@ -68,7 +68,7 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
     <aside
       className="sidebar"
       style={{
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "var(--font-sans)",
         width: "260px",
         height: "100vh",
         position: "fixed",
@@ -110,7 +110,7 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
           cursor: "pointer",
         }}
       >
-        <div style={{ width: "34px", height: "34px", background: "#d97706", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+        <div style={{ width: "34px", height: "34px", background: "#a8662b", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           <PawPrint size={18} color="white" strokeWidth={2.5} />
         </div>
         <span>Canine Connections</span>
@@ -135,7 +135,7 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
                 padding: "11px 14px",
                 textDecoration: "none",
                 borderRadius: "12px",
-                color: isActive || isHovered ? "#d97706" : "var(--text-muted)",
+                color: isActive || isHovered ? "#a8662b" : "var(--text-muted)",
                 backgroundColor: isActive ? "var(--brand-soft)" : isHovered ? "var(--bg-secondary)" : "transparent",
                 transition: "all 0.15s ease",
                 position: "relative",

@@ -13,7 +13,7 @@ import { Bell, ClipboardList, Dog, FileText, Heart, KeyRound, Link, Lock, Mail, 
 // Reusable animated toggle switch component; calls onChange with the new boolean value when clicked.
 function Toggle({ checked, onChange }) {
   return (
-    <div onClick={() => onChange(!checked)} style={{ width: '44px', height: '24px', borderRadius: '12px', background: checked ? '#d97706' : '#d1d5db', cursor: 'pointer', position: 'relative', transition: 'background 0.2s', flexShrink: 0 }}>
+    <div onClick={() => onChange(!checked)} style={{ width: '44px', height: '24px', borderRadius: '12px', background: checked ? '#a8662b' : '#d1d5db', cursor: 'pointer', position: 'relative', transition: 'background 0.2s', flexShrink: 0 }}>
       <div style={{ width: '18px', height: '18px', borderRadius: '50%', background: 'var(--card-bg)', position: 'absolute', top: '3px', left: checked ? '23px' : '3px', transition: 'left 0.2s', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }} />
     </div>
   )
@@ -36,7 +36,7 @@ function InfoRow({ label, value, badge }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '13px 0', borderBottom: '1px solid var(--border)' }}>
       <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: '500' }}>{label}</span>
       {badge
-        ? <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px', background: 'var(--warning-soft)', color: '#d97706', border: '1px solid #fde68a' }}>{value}</span>
+        ? <span style={{ fontSize: '12px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px', background: 'var(--warning-soft)', color: '#a8662b', border: '1px solid #fde68a' }}>{value}</span>
         : <span style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)' }}>{value}</span>
       }
     </div>
@@ -216,8 +216,8 @@ export default function Settings() {
               const active = activeTab === tab.id
               return (
                 <button key={tab.id} onClick={() => handleTabClick(tab.id)}
-                  style={{ width: '100%', textAlign: 'left', padding: '12px 16px', borderRadius: '12px', border: 'none', background: active ? 'var(--brand-soft)' : 'transparent', color: active ? '#d97706' : '#6f5848', fontWeight: active ? '700' : '500', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', transition: 'all 0.15s' }}
-                  onMouseEnter={e => { if (!active) e.currentTarget.style.background = '#fffaf5' }}
+                  style={{ width: '100%', textAlign: 'left', padding: '12px 16px', borderRadius: '12px', border: 'none', background: active ? 'var(--brand-soft)' : 'transparent', color: active ? '#a8662b' : '#6f5848', fontWeight: active ? '700' : '500', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', transition: 'all 0.15s' }}
+                  onMouseEnter={e => { if (!active) e.currentTarget.style.background = '#f7f3ec' }}
                   onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent' }}
                 >
                   <span>{tab.icon}</span>{tab.label}
@@ -228,12 +228,12 @@ export default function Settings() {
 
           {/* Mini profile card in sidebar */}
           <div style={{ background: 'var(--card-bg)', borderRadius: '20px', border: '1px solid var(--border)', padding: '20px', textAlign: 'center' }}>
-            <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', fontWeight: '800', color: 'white', margin: '0 auto 12px' }}>
+            <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: '#a8662b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', fontWeight: '800', color: 'white', margin: '0 auto 12px' }}>
               {initials}
             </div>
             <p style={{ margin: '0 0 2px 0', fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>{displayName}</p>
             <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: 'var(--text-subtle)', wordBreak: 'break-all' }}>{displayEmail}</p>
-            <span style={{ fontSize: '11px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px', background: 'var(--warning-soft)', color: '#d97706', border: '1px solid #fde68a', textTransform: 'capitalize' }}>{userRole}</span>
+            <span style={{ fontSize: '11px', fontWeight: '700', padding: '4px 10px', borderRadius: '20px', background: 'var(--warning-soft)', color: '#a8662b', border: '1px solid #fde68a', textTransform: 'capitalize' }}>{userRole}</span>
           </div>
         </div>
 
@@ -247,7 +247,7 @@ export default function Settings() {
               <div style={{ background: 'linear-gradient(135deg, #2f241d 0%, #4a3728 100%)', borderRadius: '20px', padding: '28px', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', right: '24px', top: '-12px', fontSize: '100px', opacity: 0.06, userSelect: 'none' }}><PawPrint size={96} strokeWidth={1.5} /></div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '20px' }}>
-                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: '800', color: 'white', flexShrink: 0, border: '3px solid rgba(255,255,255,0.15)' }}>
+                  <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#a8662b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', fontWeight: '800', color: 'white', flexShrink: 0, border: '3px solid rgba(255,255,255,0.15)' }}>
                     {initials}
                   </div>
                   <div>
@@ -289,8 +289,8 @@ export default function Settings() {
                     <div key={label}>
                       <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>{label}</label>
                       <input value={value} onChange={e => set(e.target.value)} placeholder={`Enter ${label.toLowerCase()}`}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #e5ddd6', fontSize: '14px', fontFamily: "'Inter', sans-serif", color: 'var(--text-primary)', background: 'var(--bg-secondary)', boxSizing: 'border-box', outline: 'none' }}
-                        onFocus={e => e.target.style.borderColor = '#d97706'}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #e5ddd6', fontSize: '14px', fontFamily: "var(--font-sans)", color: 'var(--text-primary)', background: 'var(--bg-secondary)', boxSizing: 'border-box', outline: 'none' }}
+                        onFocus={e => e.target.style.borderColor = '#a8662b'}
                         onBlur={e => e.target.style.borderColor = '#e5ddd6'}
                       />
                     </div>
@@ -308,8 +308,8 @@ export default function Settings() {
                     <div key={label}>
                       <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>{label}</label>
                       <input value={value} onChange={e => set(e.target.value)} placeholder={placeholder}
-                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #e5ddd6', fontSize: '14px', fontFamily: "'Inter', sans-serif", color: 'var(--text-primary)', background: 'var(--bg-secondary)', boxSizing: 'border-box', outline: 'none' }}
-                        onFocus={e => e.target.style.borderColor = '#d97706'}
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #e5ddd6', fontSize: '14px', fontFamily: "var(--font-sans)", color: 'var(--text-primary)', background: 'var(--bg-secondary)', boxSizing: 'border-box', outline: 'none' }}
+                        onFocus={e => e.target.style.borderColor = '#a8662b'}
                         onBlur={e => e.target.style.borderColor = '#e5ddd6'}
                       />
                     </div>
@@ -318,15 +318,15 @@ export default function Settings() {
 
                 <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
                   <button onClick={handleSaveInfo} disabled={savingInfo}
-                    style={{ padding: '10px 22px', borderRadius: '10px', border: 'none', background: '#d97706', color: 'white', fontWeight: '700', fontSize: '13px', cursor: savingInfo ? 'default' : 'pointer', opacity: savingInfo ? 0.7 : 1 }}
-                    onMouseEnter={e => { if (!savingInfo) e.currentTarget.style.background = '#b45309' }}
-                    onMouseLeave={e => { if (!savingInfo) e.currentTarget.style.background = '#d97706' }}
+                    style={{ padding: '10px 22px', borderRadius: '10px', border: 'none', background: '#a8662b', color: 'white', fontWeight: '700', fontSize: '13px', cursor: savingInfo ? 'default' : 'pointer', opacity: savingInfo ? 0.7 : 1 }}
+                    onMouseEnter={e => { if (!savingInfo) e.currentTarget.style.background = '#8a5526' }}
+                    onMouseLeave={e => { if (!savingInfo) e.currentTarget.style.background = '#a8662b' }}
                   >
                     {savingInfo ? 'Saving…' : 'Save Changes'}
                   </button>
                   <button onClick={() => navigate('/profile')}
                     style={{ padding: '10px 20px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--card-bg)', color: 'var(--text-primary)', fontWeight: '600', fontSize: '13px', cursor: 'pointer' }}
-                    onMouseEnter={e => e.currentTarget.style.background = '#fffaf5'}
+                    onMouseEnter={e => e.currentTarget.style.background = '#f7f3ec'}
                     onMouseLeave={e => e.currentTarget.style.background = 'white'}
                   >
                     Edit Full Profile →
@@ -343,7 +343,7 @@ export default function Settings() {
                     <button key={a.label} onClick={() => navigate(a.path)}
                       style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', padding: '16px', borderRadius: '14px', border: '1px solid var(--border)', background: 'var(--bg-primary)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.15s' }}
                       onMouseEnter={e => { e.currentTarget.style.background = 'var(--brand-soft)'; e.currentTarget.style.borderColor = '#f6d4a2' }}
-                      onMouseLeave={e => { e.currentTarget.style.background = '#fffaf5'; e.currentTarget.style.borderColor = '#efdfd1' }}
+                      onMouseLeave={e => { e.currentTarget.style.background = '#f7f3ec'; e.currentTarget.style.borderColor = '#efdfd1' }}
                     >
                       <span style={{ fontSize: '22px' }}>{a.icon}</span>
                       <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>{a.label}</span>
@@ -394,7 +394,7 @@ export default function Settings() {
                 <ToggleRow label='New Dog Matches' description='Dogs that match your quiz and profile preferences' checked={notifs.newMatches} onChange={v => setNotifs(n => ({ ...n, newMatches: v }))} />
                 <ToggleRow label='Meet & Greet Reminders' description='Reminders before scheduled shelter visits' checked={notifs.meetGreetReminders} onChange={v => setNotifs(n => ({ ...n, meetGreetReminders: v }))} />
                 <ToggleRow label='Shelter Newsletter' description='Monthly updates from partner shelters' checked={notifs.newsletter} onChange={v => setNotifs(n => ({ ...n, newsletter: v }))} />
-                <button onClick={() => { setSavedNotifs({ ...notifs }); addToast('Notification preferences saved!', 'success') }} style={{ marginTop: '24px', padding: '11px 24px', borderRadius: '10px', border: 'none', background: '#d97706', color: 'white', fontWeight: '700', fontSize: '14px', cursor: 'pointer' }}>
+                <button onClick={() => { setSavedNotifs({ ...notifs }); addToast('Notification preferences saved!', 'success') }} style={{ marginTop: '24px', padding: '11px 24px', borderRadius: '10px', border: 'none', background: '#a8662b', color: 'white', fontWeight: '700', fontSize: '14px', cursor: 'pointer' }}>
                   Save Preferences
                 </button>
               </div>
@@ -443,7 +443,7 @@ export default function Settings() {
                       <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-subtle)' }}>Reset your account password via email.</p>
                     </div>
                     <button onClick={() => navigate('/forgot-password')}
-                      style={{ padding: '8px 16px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--card-bg)', color: '#d97706', fontWeight: '600', fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                      style={{ padding: '8px 16px', borderRadius: '10px', border: '1px solid var(--border)', background: 'var(--card-bg)', color: '#a8662b', fontWeight: '600', fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                       Reset Password
                     </button>
                   </div>
@@ -460,7 +460,7 @@ export default function Settings() {
                 </div>
                 <ToggleRow label='Share profile with shelters' description='Lets partner shelters see your basic adoption profile' checked={privacy.shareProfile} onChange={v => setPrivacy(p => ({ ...p, shareProfile: v }))} />
                 <ToggleRow label='Anonymous usage data' description='Help improve Canine Connections with anonymised analytics' checked={privacy.usageData} onChange={v => setPrivacy(p => ({ ...p, usageData: v }))} />
-                <button onClick={() => { setSavedPrivacy({ ...privacy }); addToast('Privacy settings saved!', 'success') }} style={{ marginTop: '24px', padding: '11px 24px', borderRadius: '10px', border: 'none', background: '#d97706', color: 'white', fontWeight: '700', fontSize: '14px', cursor: 'pointer' }}>
+                <button onClick={() => { setSavedPrivacy({ ...privacy }); addToast('Privacy settings saved!', 'success') }} style={{ marginTop: '24px', padding: '11px 24px', borderRadius: '10px', border: 'none', background: '#a8662b', color: 'white', fontWeight: '700', fontSize: '14px', cursor: 'pointer' }}>
                   Save Privacy Settings
                 </button>
               </div>

@@ -14,7 +14,7 @@ const A = {
   card:   '#111111',
   card2:  '#141414',
   border: '#1a1a1a',
-  red:    '#d97706',
+  red:    '#a8662b',
   text:   '#f0f0f0',
   muted:  '#777777',
   subtle: '#444444',
@@ -109,11 +109,11 @@ export default function AdminDashboard() {
                 border: `1px solid ${card.accent ? '#78350f' : A.border}`,
                 cursor:'pointer', transition:'border-color 0.15s, transform 0.15s',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = card.accent ? '#d97706' : '#333'; e.currentTarget.style.transform = 'translateY(-1px)' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = card.accent ? '#a8662b' : '#333'; e.currentTarget.style.transform = 'translateY(-1px)' }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = card.accent ? '#78350f' : A.border; e.currentTarget.style.transform = 'translateY(0)' }}
             >
               <p style={{ margin:'0 0 12px 0', fontSize:'11px', color: card.accent ? '#fbbf24' : A.muted, fontWeight:'700', textTransform:'uppercase', letterSpacing:'0.08em' }}>{card.label}</p>
-              <p style={{ margin:0, fontSize:'36px', fontWeight:'800', color: card.accent ? '#d97706' : A.text, lineHeight:1 }}>
+              <p style={{ margin:0, fontSize:'36px', fontWeight:'800', color: card.accent ? '#a8662b' : A.text, lineHeight:1 }}>
                 {loading ? <span style={{ fontSize:'24px', color: A.subtle }}>—</span> : card.value}
               </p>
             </div>

@@ -60,7 +60,7 @@ export default function ResetPassword() {
         <p style={{ margin: "0 0 24px 0", color: "var(--text-muted)", fontSize: "15px" }}>You can now log in with your new password.</p>
         <button
           onClick={() => navigate("/landing")}
-          style={{ padding: "13px 32px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}
+          style={{ padding: "13px 32px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}
         >
           Back to Login
         </button>
@@ -105,7 +105,7 @@ export default function ResetPassword() {
         <button
           type="submit"
           disabled={loading}
-          style={{ width: "100%", padding: "13px", borderRadius: "12px", border: "none", background: "#d97706", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", marginTop: "4px" }}
+          style={{ width: "100%", padding: "13px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", marginTop: "4px" }}
         >
           {loading ? "Updating…" : "Set New Password"}
         </button>
@@ -116,7 +116,7 @@ export default function ResetPassword() {
 
 const wrapStyle = {
   minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center",
-  justifyContent: "center", padding: "40px 20px", fontFamily: "'Inter', sans-serif",
+  justifyContent: "center", padding: "40px 20px", fontFamily: "var(--font-sans)",
   background: "var(--bg-primary)",
 };
 const labelStyle = { display: "block", marginBottom: "6px", fontWeight: "600", color: "var(--text-primary)", fontSize: "13px" };
