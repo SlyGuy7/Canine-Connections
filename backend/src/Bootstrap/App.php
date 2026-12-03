@@ -61,7 +61,6 @@ final class App
 
         // Admin dashboard
 	$r->get('/admin/dashboard', \App\Controllers\AdminController::class, 'dashboard');
-	$r->post('/applications', \App\Controllers\ApiApplicationsController::class, 'store');
 
 	//rabbitmq
 	$r->get('/admin/rabbit-test', \App\Controllers\RabbitDemoController::class, 'index');
