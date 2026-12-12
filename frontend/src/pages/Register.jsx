@@ -162,8 +162,9 @@ export default function Register() {
 
       <div style={styles.row}>
         <div style={{ flex: 1, minWidth: "140px" }}>
-          <label style={styles.label}>First Name</label>
+          <label htmlFor="register-first-name" style={styles.label}>First Name</label>
           <input
+            id="register-first-name"
             style={styles.input}
             type="text"
             value={firstName}
@@ -171,8 +172,9 @@ export default function Register() {
           />
         </div>
         <div style={{ flex: 1, minWidth: "140px" }}>
-          <label style={styles.label}>Last Name</label>
+          <label htmlFor="register-last-name" style={styles.label}>Last Name</label>
           <input
+            id="register-last-name"
             style={styles.input}
             type="text"
             value={lastName}
@@ -182,8 +184,9 @@ export default function Register() {
       </div>
 
       <div>
-        <label style={styles.label}>Phone Number</label>
+        <label htmlFor="register-phone" style={styles.label}>Phone Number</label>
         <input
+          id="register-phone"
           style={styles.input}
           type="tel"
           value={phone}
@@ -192,8 +195,9 @@ export default function Register() {
       </div>
 
       <div>
-        <label style={styles.label}>Home Address</label>
+        <label htmlFor="register-address" style={styles.label}>Home Address</label>
         <input
+          id="register-address"
           style={styles.input}
           type="text"
           value={address}
@@ -202,8 +206,9 @@ export default function Register() {
       </div>
 
       <div>
-        <label style={styles.label}>Email</label>
+        <label htmlFor="register-email" style={styles.label}>Email</label>
         <input
+          id="register-email"
           style={styles.input}
           type="email"
           value={email}
@@ -214,9 +219,10 @@ export default function Register() {
 
       <div style={styles.row}>
         <div style={{ flex: 1, minWidth: "140px", position: "relative" }}>
-          <label style={styles.label}>Password</label>
+          <label htmlFor="register-password" style={styles.label}>Password</label>
           <div style={{ position: "relative" }}>
             <input
+              id="register-password"
               style={styles.input}
               type={showPassword ? "text" : "password"}
               value={password}
@@ -252,8 +258,9 @@ export default function Register() {
           )}
         </div>
         <div style={{ flex: 1, minWidth: "140px" }}>
-          <label style={styles.label}>Confirm</label>
+          <label htmlFor="register-confirm" style={styles.label}>Confirm</label>
           <input
+            id="register-confirm"
             style={styles.input}
             type="password"
             value={confirm}
@@ -276,8 +283,9 @@ export default function Register() {
         </p>
         
       <div style={{ marginBottom: "12px" }}>
-          <label style={styles.label}>Primary ID (Driver's License / State ID) *</label>
-          <input 
+          <label htmlFor="register-primary-id" style={styles.label}>Primary ID (Driver's License / State ID) *</label>
+          <input
+            id="register-primary-id" 
             type="file" 
             accept="image/png, image/jpeg, image/jpg, image/webp, application/pdf" 
             // Pass idTwo as the third argument here
@@ -288,8 +296,9 @@ export default function Register() {
         </div>
 
         <div>
-          <label style={styles.label}>Secondary ID (Passport / Work ID / Bill) *</label>
-          <input 
+          <label htmlFor="register-secondary-id" style={styles.label}>Secondary ID (Passport / Work ID / Bill) *</label>
+          <input
+            id="register-secondary-id" 
             type="file" 
             accept="image/png, image/jpeg, image/jpg, image/webp, application/pdf" 
             // Pass idOne as the third argument here

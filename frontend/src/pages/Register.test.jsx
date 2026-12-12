@@ -15,6 +15,14 @@ describe("Register", () => {
     expect(container.querySelectorAll('input[type="file"]')).toHaveLength(2);
   });
 
+  it("labels every field, including the ID uploads", () => {
+    vi.stubEnv("VITE_DEMO", "false");
+    renderForm();
+    for (const label of ["First Name", "Last Name", "Phone Number", "Home Address", "Email", "Password", "Confirm", /Primary ID/, /Secondary ID/]) {
+      expect(screen.getByLabelText(label).tagName).toBe("INPUT");
+    }
+  });
+
   it("asks for no ID files on the demo site and says why", () => {
     vi.stubEnv("VITE_DEMO", "true");
     const { container } = renderForm();

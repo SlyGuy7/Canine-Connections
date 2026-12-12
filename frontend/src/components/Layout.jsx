@@ -14,6 +14,8 @@ const NO_BACK = ["/dashboard", "/browse-dogs", "/shelters", "/resources"]
 // Logged-out visitors on public pages (browse, dog profiles, shelters, resources, stories) see the
 // website header and footer; logged-in users get the app with its sidebar.
 export default function Layout({ children }) {
+  // Re-check the session on every navigation, including one to the same page right after logging in.
+  useLocation()
   if (!hasUserSession()) return <PublicLayout contained>{children}</PublicLayout>
   return <AppLayout>{children}</AppLayout>
 }
