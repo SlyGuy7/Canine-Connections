@@ -39,8 +39,8 @@ jobs:
         run: |
           if [ -f public/CNAME ]; then export BASE_PATH=/; else export BASE_PATH=/${GITHUB_REPOSITORY#*/}/; fi
           npm run build:demo
-          # Single-page app: serve index.html for deep links like /dogs/3 too.
-          cp dist-demo/index.html dist-demo/404.html
+          # Single-page app: give each public route its own file so deep links return 200.
+          node scripts/pages-routes.mjs
 
       - uses: actions/upload-pages-artifact@v3
         with:

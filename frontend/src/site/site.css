@@ -13,20 +13,21 @@
   border-bottom: 1px solid var(--border);
 }
 .s-header__inner { display: flex; align-items: center; gap: 32px; height: 72px; }
-.s-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.s-logo { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; color: var(--text-primary); font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
 .s-logo__mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: #fff; }
 .s-nav { display: flex; gap: 4px; margin-right: auto; }
 .s-nav a {
   padding: 8px 12px; border-radius: 8px; text-decoration: none;
-  font-size: 14.5px; font-weight: 500; color: var(--text-muted);
+  font-size: 14.5px; font-weight: 500; color: var(--text-muted); white-space: nowrap;
 }
 .s-nav a:hover { color: var(--text-primary); background: var(--bg-secondary); }
 .s-nav a.is-active { color: var(--text-primary); font-weight: 600; }
-.s-header__actions { display: flex; align-items: center; gap: 10px; }
+.s-header__actions { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .s-menu-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 10px; padding: 8px; color: var(--text-primary); cursor: pointer; }
 
 .s-mobile-nav { display: none; }
-@media (max-width: 960px) {
+/* The full menu needs about 1100px; below that it moves into the menu button. */
+@media (max-width: 1120px) {
   .s-nav, .s-header__actions .s-hide-mobile { display: none; }
   .s-menu-btn { display: inline-grid; place-items: center; margin-left: auto; }
   .s-header__actions { margin-left: 0; }
