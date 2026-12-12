@@ -3,7 +3,7 @@
 // on success. Accepts switchToRegister and switchToForgot props so it can be embedded inside
 // AuthModal without triggering a page navigation.
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { sendMessage } from "../services/messaging";
 import { clearUserSession, setUserToken } from "../services/auth";
 import { Eye, EyeOff } from "lucide-react";
@@ -30,6 +30,7 @@ export default function Login({ switchToForgot }) {
     return remaining > 0 ? remaining : 0;
   });
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   // Detect the specific "verify your email" error so we can show the resend link inline.
   const isVerifyError = error.toLowerCase().includes("verify your email");
   const isLockedOut = lockoutRemaining > 0;
@@ -83,7 +84,8 @@ export default function Login({ switchToForgot }) {
         if (user.address) localStorage.setItem("userAddress", user.address);
         else              localStorage.removeItem("userAddress");
         setLoading(false);
-        navigate("/dashboard");
+        // Someone who logged in from a dog's page stays on that dog.
+        navigate(pathname.startsWith("/dogs/") ? pathname : "/dashboard");
         return;
       }
       setLoading(false);
@@ -136,8 +138,9 @@ export default function Login({ switchToForgot }) {
         </div>
       )}
       <div>
-        <label style={styles.label}>Email</label>
+        <label htmlFor="login-email" style={styles.label}>Email</label>
         <input
+          id="login-email"
           style={styles.input}
           type="email"
           value={email}
@@ -147,13 +150,14 @@ export default function Login({ switchToForgot }) {
       </div>
       <div>
         <div style={styles.passwordHeader}>
-          <label style={styles.label}>Password</label>
+          <label htmlFor="login-password" style={styles.label}>Password</label>
           <a href="#" onClick={handleForgotPassword} style={styles.forgotLink}>
             Forgot Password?
           </a>
         </div>
         <div style={{ position: "relative" }}>
           <input
+            id="login-password"
             style={{ ...styles.input, paddingRight: "44px" }}
             type={showPassword ? "text" : "password"}
             value={password}
