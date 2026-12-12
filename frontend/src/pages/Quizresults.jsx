@@ -6,7 +6,8 @@ import React, { useState, useEffect, useRef, useEffectEvent } from "react"
 import { useNavigate } from "react-router-dom"
 import { sendMessage } from "../services/messaging"
 import { useToast } from "../context/toast"
-import { formatEnum } from "../utils/format"
+import { ageText, formatEnum } from "../utils/format"
+import DogPhoto from "../components/DogPhoto"
 import { Heart, PawPrint } from "lucide-react"
 import "../logged-in.css"
 
@@ -167,16 +168,14 @@ export default function QuizResults() {
             const saved = savedIds.has(dog.dog_id)
             return (
               <article key={dog.dog_id} className="app-card app-saved">
-                {photos[0]
-                  ? <img className="app-photo" src={photos[0]} alt={dog.name} />
-                  : <div className="app-photo"><PawPrint size={48} strokeWidth={1.5} /></div>}
+                <DogPhoto src={photos[0]} alt={dog.name} />
                 <button className="app-icon-btn" aria-pressed={saved} onClick={() => handleToggleSave(dog)}
                   aria-label={saved ? `Remove ${dog.name} from saved` : `Save ${dog.name}`}>
                   <Heart size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
                 </button>
                 <div className="app-saved-body">
                   <h2>{dog.name}</h2>
-                  <p className="app-muted">{[dog.breed, `${dog.age_years} ${dog.age_years == 1 ? "year" : "years"} old`, formatEnum(dog.size)].filter(Boolean).join(", ")}</p>
+                  <p className="app-muted">{[dog.breed, ageText(dog.age_years) && `${ageText(dog.age_years)} old`, formatEnum(dog.size)].filter(Boolean).join(", ")}</p>
                   <div className="app-actions is-fill">
                     <button className="btn btn-primary" onClick={() => navigate(`/dogs/${dog.dog_id}`)}>View Profile</button>
                   </div>

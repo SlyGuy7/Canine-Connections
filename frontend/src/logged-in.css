@@ -179,3 +179,5 @@ a.app-step:hover { background: var(--bg-secondary); }
 .app-badge small { display: block; font-size: 0.75rem; }
 .app-badge.is-earned { background: var(--brand-soft); border-color: var(--brand); color: var(--text-primary); }
 .app-badge:focus-visible { outline: none; box-shadow: var(--ring); }
+
+.app-required { color: var(--brand-strong); font-style: normal; margin-left: 3px; }

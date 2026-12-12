@@ -35,6 +35,12 @@ const TABS = [
   { id: 'privacy',       label: 'Privacy & Security', icon: <Lock size={20} /> },
 ]
 
+// Switches saved on this device, on top of the defaults.
+function readPrefs(key, defaults) {
+  try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) || '{}') } }
+  catch { return defaults }
+}
+
 export default function Settings() {
   const navigate     = useNavigate()
   const { addToast } = useToast()
@@ -52,8 +58,8 @@ export default function Settings() {
   }
   const derived = deriveFromEmail(displayEmail)
 
-  const [firstName, setFirstName] = useState(localStorage.getItem('userFirstName') || derived.first)
-  const [lastName,  setLastName]  = useState(localStorage.getItem('userLastName')  || derived.last)
+  const [firstName, setFirstName] = useState(localStorage.getItem('userFirstName') ?? derived.first)
+  const [lastName,  setLastName]  = useState(localStorage.getItem('userLastName')  ?? derived.last)
   const [phone,     setPhone]     = useState(localStorage.getItem('userPhone')     || '')
   const [address,   setAddress]   = useState(localStorage.getItem('userAddress')   || '')
   const [savingInfo, setSavingInfo] = useState(false)
@@ -67,19 +73,22 @@ export default function Settings() {
     try {
       const userId = localStorage.getItem('userId')
       if (userId) {
-        await sendMessage('request.profile.update', {
+        const result = await sendMessage('request.profile.update', {
           user_id:    parseInt(userId),
           first_name: firstName,
           last_name:  lastName,
           phone,
           address,
         })
+        if (!result?.success) throw new Error(result?.error)
       }
       localStorage.setItem('userFirstName', firstName)
       localStorage.setItem('userLastName',  lastName)
-      if (`${firstName} ${lastName}`.trim()) localStorage.setItem('userFullName', `${firstName} ${lastName}`.trim())
-      if (phone)   localStorage.setItem('userPhone',   phone)
-      if (address) localStorage.setItem('userAddress', address)
+      const fullName = `${firstName} ${lastName}`.trim()
+      if (fullName) localStorage.setItem('userFullName', fullName)
+      else          localStorage.removeItem('userFullName')
+      localStorage.setItem('userPhone',   phone)
+      localStorage.setItem('userAddress', address)
       setSavedInfo({ firstName, lastName, phone, address })
       addToast('Account info saved!', 'success')
     } catch {
@@ -89,15 +98,14 @@ export default function Settings() {
     }
   }
 
-  const [notifs, setNotifs] = useState({ applicationUpdates: true, newMatches: true, meetGreetReminders: false, newsletter: false })
-  const [privacy, setPrivacy] = useState({
+  const [notifs, setNotifs] = useState(() => readPrefs('notificationPrefs', { applicationUpdates: true, newMatches: true, meetGreetReminders: false, newsletter: false }))
+  const [privacy, setPrivacy] = useState(() => ({
+    ...readPrefs('privacyPrefs', { shareProfile: true, usageData: false }),
     loginAlerts: localStorage.getItem('loginAlerts') === 'true',
-    shareProfile: true,
-    usageData: false,
-  })
+  }))
   // Last-saved values; the unsaved-changes guards compare against these.
-  const [savedNotifs, setSavedNotifs]   = useState({ applicationUpdates: true, newMatches: true, meetGreetReminders: false, newsletter: false })
-  const [savedPrivacy, setSavedPrivacy] = useState({ loginAlerts: localStorage.getItem('loginAlerts') === 'true', shareProfile: true, usageData: false })
+  const [savedNotifs, setSavedNotifs]   = useState(notifs)
+  const [savedPrivacy, setSavedPrivacy] = useState(privacy)
   const [savedInfo, setSavedInfo]       = useState({ firstName: localStorage.getItem('userFirstName') || '', lastName: localStorage.getItem('userLastName') || '', phone: localStorage.getItem('userPhone') || '', address: localStorage.getItem('userAddress') || '' })
   const [pendingTab, setPendingTab] = useState(null)
 
@@ -235,7 +243,7 @@ export default function Settings() {
           <ToggleRow label="New dog matches" description="Dogs that fit your quiz and profile answers" checked={notifs.newMatches} onChange={v => setNotifs(n => ({ ...n, newMatches: v }))} />
           <ToggleRow label="Meet and greet reminders" description="Before scheduled shelter visits" checked={notifs.meetGreetReminders} onChange={v => setNotifs(n => ({ ...n, meetGreetReminders: v }))} />
           <ToggleRow label="Shelter newsletter" description="Monthly updates from partner shelters" checked={notifs.newsletter} onChange={v => setNotifs(n => ({ ...n, newsletter: v }))} />
-          <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => { setSavedNotifs({ ...notifs }); addToast('Notification preferences saved!', 'success') }}>Save preferences</button>
+          <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => { localStorage.setItem('notificationPrefs', JSON.stringify(notifs)); setSavedNotifs({ ...notifs }); addToast('Notification preferences saved!', 'success') }}>Save preferences</button>
         </section>
       )}
 
@@ -254,7 +262,7 @@ export default function Settings() {
             <h2 className="app-h2">Data sharing</h2>
             <ToggleRow label="Share profile with shelters" description="Partner shelters can see your basic adoption profile" checked={privacy.shareProfile} onChange={v => setPrivacy(p => ({ ...p, shareProfile: v }))} />
             <ToggleRow label="Anonymous usage data" description="Helps improve Canine Connections" checked={privacy.usageData} onChange={v => setPrivacy(p => ({ ...p, usageData: v }))} />
-            <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => { setSavedPrivacy({ ...privacy }); addToast('Privacy settings saved!', 'success') }}>Save privacy settings</button>
+            <button className="btn btn-primary" style={{ marginTop: '16px' }} onClick={() => { localStorage.setItem('privacyPrefs', JSON.stringify({ shareProfile: privacy.shareProfile, usageData: privacy.usageData })); setSavedPrivacy({ ...privacy }); addToast('Privacy settings saved!', 'success') }}>Save privacy settings</button>
           </section>
 
           <section className="app-card app-pad">

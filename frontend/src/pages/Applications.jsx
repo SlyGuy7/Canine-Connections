@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { sendMessage } from "../services/messaging";
 import { useToast } from "../context/toast";
 import { Check, Clock, FileText, Hourglass, X } from "lucide-react"
+import { formatEnum } from "../utils/format"
 import "../logged-in.css"
 
 // Maps each status string to the tone, icon, label, and message shown on the card.
@@ -15,9 +16,15 @@ const STATUS_CONFIG = {
   pending:     { tone: "is-warning", icon: <Clock size={16} />,     label: "Pending",   message: "Your application is awaiting shelter review." },
 };
 
-// Returns the STATUS_CONFIG entry for a raw status string, defaulting to pending.
+// The database writes "under_review"; "finalized" is a completed adoption.
+STATUS_CONFIG.under_review = STATUS_CONFIG["in review"];
+STATUS_CONFIG.finalized = { ...STATUS_CONFIG.approved, label: "Finalized", message: "This adoption is complete." };
+STATUS_CONFIG.withdrawn = { tone: "", icon: <X size={16} />, label: "Withdrawn", message: "This application was withdrawn." };
+
+// Returns the entry for a raw status string. A missing status is pending; an unknown one keeps its name.
 function getStatus(raw) {
-  return STATUS_CONFIG[(raw || "pending").toLowerCase()] || STATUS_CONFIG.pending;
+  const key = (raw || "pending").toLowerCase();
+  return STATUS_CONFIG[key] || { tone: "", icon: <FileText size={16} />, label: formatEnum(key), message: "Ask the shelter what this status means." };
 }
 
 // The three stages shown in the visual progress trail on each application card.
@@ -26,8 +33,8 @@ const STEPS = ["Submitted", "In Review", "Decision"];
 // Maps a status string to the active step index (0, 1, or 2) for the progress trail.
 function progressStep(status) {
   const s = (status || "").toLowerCase();
-  if (s === "approved" || s === "rejected") return 2;
-  if (s === "in review") return 1;
+  if (["approved", "rejected", "finalized", "withdrawn"].includes(s)) return 2;
+  if (s === "in review" || s === "under_review") return 1;
   return 0;
 }
 

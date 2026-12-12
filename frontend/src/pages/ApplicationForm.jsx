@@ -181,7 +181,7 @@ export default function ApplicationForm() {
     <div className="app-page">
       <header>
         <h1 className="app-title">Adoption Application</h1>
-        <p className="app-lead">All fields are required.{profileFilled && " Some are filled in from your profile, so check them."}</p>
+        <p className="app-lead">Fields marked * are required.{profileFilled && " Some are filled in from your profile, so check them."}</p>
       </header>
 
       <div className="app-columns is-aside-last">
@@ -189,27 +189,27 @@ export default function ApplicationForm() {
 
           <SectionCard title="Contact information">
             <div className="app-fields">
-              <label className="app-field">First Name
+              <label className="app-field"><span>First Name<em className="app-required" aria-hidden="true">*</em></span>
                 <input required name="firstName" value={formData.firstName} onChange={handleChange} />
               </label>
-              <label className="app-field">Last Name
+              <label className="app-field"><span>Last Name<em className="app-required" aria-hidden="true">*</em></span>
                 <input required name="lastName" value={formData.lastName} onChange={handleChange} />
               </label>
-              <label className="app-field">Email
+              <label className="app-field"><span>Email<em className="app-required" aria-hidden="true">*</em></span>
                 <input required type="email" name="email" value={formData.email} onChange={handleChange} />
               </label>
-              <label className="app-field">Phone
+              <label className="app-field"><span>Phone<em className="app-required" aria-hidden="true">*</em></span>
                 <input required name="phone" value={formData.phone} onChange={handleChange} maxLength={20} placeholder="e.g. (555) 123-4567" />
               </label>
             </div>
-            <label className="app-field">Home Address
+            <label className="app-field"><span>Home Address<em className="app-required" aria-hidden="true">*</em></span>
               <input required name="address" value={formData.address} onChange={handleChange} />
             </label>
           </SectionCard>
 
           <SectionCard title="Your household">
             <div className="app-fields">
-              <label className="app-field">Number of people in the household
+              <label className="app-field"><span>Number of people in the household<em className="app-required" aria-hidden="true">*</em></span>
                 <select required name="householdSize" value={formData.householdSize} onChange={handleChange}>
                   <option value="">Select...</option>
                   <option>1 — just me</option>
@@ -219,7 +219,7 @@ export default function ApplicationForm() {
                   <option>5 or more</option>
                 </select>
               </label>
-              <label className="app-field">Are there children in the household?
+              <label className="app-field"><span>Are there children in the household?<em className="app-required" aria-hidden="true">*</em></span>
                 <select name="hasChildren" value={formData.hasChildren} onChange={handleChange}>
                   <option value="No">No</option>
                   <option value="Yes — under 5">Yes — under 5</option>
@@ -227,14 +227,14 @@ export default function ApplicationForm() {
                   <option value="Yes — teenagers">Yes — teenagers (13+)</option>
                 </select>
               </label>
-              <label className="app-field">Residence type
+              <label className="app-field"><span>Residence type<em className="app-required" aria-hidden="true">*</em></span>
                 <select name="residenceType" value={formData.residenceType} onChange={handleChange}>
                   <option>Single Family Home</option>
                   <option>Apartment</option>
                   <option>Condo / Townhouse</option>
                 </select>
               </label>
-              <label className="app-field">Outdoor space
+              <label className="app-field"><span>Outdoor space<em className="app-required" aria-hidden="true">*</em></span>
                 <select name="yardType" value={formData.yardType} onChange={handleChange}>
                   <option>Fenced yard</option>
                   <option>Open yard</option>
@@ -242,22 +242,22 @@ export default function ApplicationForm() {
                 </select>
               </label>
             </div>
-            <label className="app-field">Current pets: species, breed, age (or None)
+            <label className="app-field"><span>Current pets: species, breed, age (or None)<em className="app-required" aria-hidden="true">*</em></span>
               <textarea required name="currentAnimals" value={formData.currentAnimals} onChange={handleChange} rows="3" placeholder="e.g. Golden Retriever, 3 yrs, or None" />
             </label>
           </SectionCard>
 
           <SectionCard title="Care and lifestyle">
-            <label className="app-field">How many hours per day would the dog be alone?
+            <label className="app-field"><span>How many hours per day would the dog be alone?<em className="app-required" aria-hidden="true">*</em></span>
               <input required name="hoursAlone" value={formData.hoursAlone} onChange={handleChange} placeholder="e.g. 4 to 6 hours on weekdays" />
             </label>
-            <label className="app-field">How would you handle destructive behavior?
+            <label className="app-field"><span>How would you handle destructive behavior?<em className="app-required" aria-hidden="true">*</em></span>
               <textarea required name="handlingDestruction" value={formData.handlingDestruction} onChange={handleChange} rows="3" placeholder="Your approach to training and correction" />
             </label>
-            <label className="app-field">Are you prepared for an adjustment period? What does that look like for you?
+            <label className="app-field"><span>Are you prepared for an adjustment period? What does that look like for you?<em className="app-required" aria-hidden="true">*</em></span>
               <textarea required name="adjustmentPeriod" value={formData.adjustmentPeriod} onChange={handleChange} rows="3" placeholder="How you would help the dog settle in" />
             </label>
-            <label className="app-field">Any pet allergies in the household?
+            <label className="app-field"><span>Any pet allergies in the household?<em className="app-required" aria-hidden="true">*</em></span>
               <select name="allergies" value={formData.allergies} onChange={handleChange}>
                 <option value="No">No</option>
                 <option value="Yes">Yes</option>
@@ -272,7 +272,7 @@ export default function ApplicationForm() {
             ].map(({ name, text }) => (
               <label key={name} className="app-check">
                 <input type="checkbox" name={name} checked={formData[name]} onChange={handleChange} />
-                {text}
+                <span>{text}<em className="app-required" aria-hidden="true">*</em></span>
               </label>
             ))}
           </SectionCard>

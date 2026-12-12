@@ -6,7 +6,8 @@ import React, { useEffect, useRef, useState, useEffectEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { sendMessage } from "../services/messaging";
 import { useToast } from "../context/toast";
-import { Dog, PawPrint, X } from "lucide-react"
+import { PawPrint, X } from "lucide-react"
+import DogPhoto from "../components/DogPhoto"
 import "../logged-in.css"
 
 const SIZE_LABELS = { small: "Small", medium: "Medium", large: "Large", extra_large: "XL" };
@@ -65,10 +66,13 @@ export default function MyDogs() {
     setRemovingId(dog.dog_id);
     // Optimistic update: fade out and remove locally after 250ms animation, then sync to backend.
     setTimeout(() => {
-      const updated = savedDogs.filter(d => d.dog_id !== dog.dog_id);
-      setSavedDogs(updated);
-      localStorage.setItem("savedDogs", JSON.stringify(updated));
-      setRemovingId(null);
+      // Filter the latest list, so a second removal during the fade does not undo the first.
+      setSavedDogs(current => {
+        const updated = current.filter(d => d.dog_id !== dog.dog_id);
+        localStorage.setItem("savedDogs", JSON.stringify(updated));
+        return updated;
+      });
+      setRemovingId(current => (current === dog.dog_id ? null : current));
       addToast(`${dog.name} removed from your Vault`, "success");
       if (userId) sendMessage("request.saved_dogs.remove", { user_id: parseInt(userId), dog_id: dog.dog_id })
         .then(r => { if (!r?.success) addToast("Could not sync removal.", "error"); })
@@ -107,12 +111,9 @@ export default function MyDogs() {
             const sizeKey = (dog.size || "").toLowerCase().replace(" ", "_");
             const sizeLabel = SIZE_LABELS[sizeKey] || dog.size;
             const age = Number(dog.age_years) || 0;
-
             return (
               <article key={dog.dog_id} className={`app-card app-saved${removingId === dog.dog_id ? " is-leaving" : ""}`}>
-                {dog.image
-                  ? <img className="app-photo" src={dog.image} alt={dog.name} />
-                  : <div className="app-photo"><Dog size={48} strokeWidth={1.5} /></div>}
+                <DogPhoto src={dog.image} alt={dog.name} />
                 <button className="app-icon-btn" onClick={() => handleRemoveDog(dog)} title="Remove from Vault" aria-label={`Remove ${dog.name} from Vault`}>
                   <X size={18} aria-hidden="true" />
                 </button>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Award, Flame, Heart, IdCard, Library, Map as MapIcon, MessageCircle, NotebookPen, PenLine, Puzzle, Send, Star } from "lucide-react";
 import "../logged-in.css";
+import { useDialog } from "../hooks/useDialog";
 
 // Works out which badges are earned from localStorage.
 function computeEarnedBadges() {
@@ -39,6 +40,7 @@ export default function BadgeGallery() {
   const [unlockedBadges] = useState(computeEarnedBadges);
   // The badge the user clicked — drives the detail dialog.
   const [selectedBadge, setSelectedBadge] = useState(null);
+  const dialogRef = useDialog(Boolean(selectedBadge), () => setSelectedBadge(null));
 
   const badgeSystem = [
     { id: "member", title: "Pack Member", goal: "Complete initial sign-up.", icon: IdCard },
@@ -77,7 +79,7 @@ export default function BadgeGallery() {
 
       {selectedBadge && (
         <div className="app-backdrop" onClick={() => setSelectedBadge(null)}>
-          <div className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="badge-title" onClick={e => e.stopPropagation()}>
+          <div ref={dialogRef} className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="badge-title" onClick={e => e.stopPropagation()}>
             <h2 className="app-h2" id="badge-title">{selectedBadge.title}</h2>
             <p style={{ margin: "8px 0" }}>{selectedBadge.goal}</p>
             <p className="app-muted" style={{ marginBottom: "20px" }}>{unlockedBadges.includes(selectedBadge.id) ? "You've earned this one." : "Not earned yet."}</p>

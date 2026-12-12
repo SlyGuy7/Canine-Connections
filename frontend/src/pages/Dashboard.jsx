@@ -1,11 +1,11 @@
 // Main authenticated home screen. Greets the user by name and shows stats, quick actions,
 // a featured dog, quiz matches, the badge gallery, and a post-adoption journal panel.
-import React, { useEffect, useMemo, useState, useEffectEvent } from "react"
+import React, { useEffect, useMemo, useRef, useState, useEffectEvent } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { sendMessage } from "../services/messaging"
 import { useDataCache } from "../context/dataCache"
 import { Circle, CircleCheck, Dog } from "lucide-react"
-import { formatEnum } from "../utils/format"
+import { ageText, formatEnum } from "../utils/format"
 import BadgeGallery from "../components/BadgeGallery"
 import "../logged-in.css"
 
@@ -37,15 +37,19 @@ export default function Dashboard() {
   const [selectedDogId, setSelectedDogId] = useState(null)     // Which adopted dog's journal is being viewed.
   const [logs, setLogs]           = useState([])               // Journal entries for the selected adopted dog.
   const [loadingLogs, setLoadingLogs] = useState(false)
+  const latestLogDog = useRef(null)
   async function loadLogs(dogId) {
     const userId = localStorage.getItem("userId")
     if (!userId || !dogId) return
+    latestLogDog.current = dogId
+    // A slower reply for a previously selected dog must not replace this one's entries.
+    const isCurrent = () => latestLogDog.current === dogId
     setLoadingLogs(true)
     try {
       const result = await sendMessage("request.adoption.log.list", { user_id: parseInt(userId), dog_id: dogId })
-      setLogs(result?.success && result.logs ? result.logs : [])
-    } catch { setLogs([]) }
-    finally  { setLoadingLogs(false) }
+      if (isCurrent()) setLogs(result?.success && result.logs ? result.logs : [])
+    } catch { if (isCurrent()) setLogs([]) }
+    finally  { if (isCurrent()) setLoadingLogs(false) }
   }
 
   const [stats, setStats]         = useState({ saved: 0, applications: 0, journalCount: 0 })
@@ -182,7 +186,7 @@ export default function Dashboard() {
                 <div className="app-feature-body">
                   <h2 className="app-h2">Meet {featuredDog.name}</h2>
                   <p>
-                    {featuredDog.breed}, {Number(featuredDog.age_years) < 1 ? "under 1 year" : `${featuredDog.age_years} ${featuredDog.age_years == 1 ? "year" : "years"}`} old, {String(formatEnum(featuredDog.size) || "").toLowerCase()}.{" "}
+                    {[featuredDog.breed, ageText(featuredDog.age_years) && `${ageText(featuredDog.age_years)} old`, String(formatEnum(featuredDog.size) || "").toLowerCase()].filter(Boolean).join(", ")}.{" "}
                     {featuredDog.description || `${featuredDog.name} is looking for a loving forever home.`}
                   </p>
                   <button className="btn btn-primary" onClick={() => navigate(`/dogs/${featuredDog.dog_id}`)}>
