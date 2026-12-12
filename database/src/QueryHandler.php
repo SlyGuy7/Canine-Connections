@@ -409,12 +409,14 @@ final class QueryHandler
         if (!isset($d['user_id'], $d['dog_id'])) return $this->fail('Missing user_id or dog_id');
         $id = $this->insert(
             'INSERT INTO adoption_applications (user_id, dog_id, full_name, address, phone, housing_type, has_yard, has_other_pets,
-               other_pets_description, has_children, children_ages, prior_pet_experience, reason_for_adopting, vet_reference, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'pending\')',
+               other_pets_description, has_children, children_ages, prior_pet_experience, reason_for_adopting, vet_reference,
+               household_size, hours_alone, handling_destruction, allergies, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'pending\')',
             [(int)$d['user_id'], (int)$d['dog_id'], $d['full_name'] ?? '', $d['address'] ?? '', $d['phone'] ?? '',
              $d['housing_type'] ?? 'house', (int)($d['has_yard'] ?? 0), (int)($d['has_other_pets'] ?? 0),
              $d['other_pets_description'] ?? '', (int)($d['has_children'] ?? 0), $d['children_ages'] ?? '',
-             $d['prior_pet_experience'] ?? '', $d['reason_for_adopting'] ?? '', $d['vet_reference'] ?? '']
+             $d['prior_pet_experience'] ?? '', $d['reason_for_adopting'] ?? '', $d['vet_reference'] ?? '',
+             $d['household_size'] ?? '', $d['hours_alone'] ?? '', $d['handling_destruction'] ?? '', $d['allergies'] ?? '']
         );
         return ['success' => true, 'application_id' => $id];
     }

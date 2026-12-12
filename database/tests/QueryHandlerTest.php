@@ -86,6 +86,18 @@ final class QueryHandlerTest extends DatabaseTestCase
         $this->assertSame([], array_values(array_diff(QueryHandler::queues(), $covered)), 'Queues missing from this test');
     }
 
+    public function testApplicationKeepsHouseholdAnswers(): void
+    {
+        $user    = $this->user();
+        $answers = ['household_size' => '2', 'hours_alone' => '4 hours', 'handling_destruction' => 'Training', 'allergies' => 'No'];
+        $this->ok('db.application.submit', $answers + ['user_id' => $user, 'dog_id' => $this->dog($this->shelter())]);
+
+        $saved = $this->ok('db.application.list', ['user_id' => $user])['applications'][0];
+        foreach ($answers as $column => $value) {
+            $this->assertSame($value, $saved[$column] ?? null, $column);
+        }
+    }
+
     public function testUnknownQueueIsRejected(): void
     {
         $this->assertSame(['success' => false, 'error' => 'Unknown request'], $this->call('db.drop.everything', []));

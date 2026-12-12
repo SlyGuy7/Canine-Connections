@@ -532,6 +532,8 @@ final class FrontendWorker
                 'has_children' => $data['has_children'] ?? false, 'children_ages' => $data['children_ages'] ?? null,
                 'prior_pet_experience' => $data['prior_pet_experience'] ?? null,
                 'reason_for_adopting' => $data['reason_for_adopting'] ?? null, 'vet_reference' => $data['vet_reference'] ?? null,
+                'household_size' => $data['household_size'] ?? null, 'hours_alone' => $data['hours_alone'] ?? null,
+                'handling_destruction' => $data['handling_destruction'] ?? null, 'allergies' => $data['allergies'] ?? null,
             ], (string)$corrId);
             if (!empty($result['success'])) {
                 $after(function () use ($mq, $data) {

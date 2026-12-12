@@ -183,9 +183,9 @@ const handlers = {
   "request.saved_dogs.add": ({ dog_id }) => { state.saved.add(Number(dog_id)); return ok(); },
   "request.saved_dogs.remove": ({ dog_id }) => { state.saved.delete(Number(dog_id)); return ok(); },
 
-  "request.application.submit": ({ dog_id }) => {
+  "request.application.submit": ({ dog_id, ...answers }) => {
     const dog = DOGS.find(d => d.dog_id === Number(dog_id));
-    state.applications.unshift({ application_id: ++seq, user_id: 1, dog_id: Number(dog_id), dog_name: dog?.name, status: "pending", submitted_at: now(), full_name: "Demo Adopter", email: "demo@canineconnections.org", first_name: "Demo", last_name: "Adopter" });
+    state.applications.unshift({ ...answers, application_id: ++seq, user_id: 1, dog_id: Number(dog_id), dog_name: dog?.name, status: "pending", submitted_at: now(), full_name: "Demo Adopter", email: "demo@canineconnections.org", first_name: "Demo", last_name: "Adopter" });
     return ok({ application_id: seq });
   },
   "request.application.list": ({ user_id }) => ok({ applications: user_id ? state.applications.filter(a => a.user_id === 1) : state.applications }),

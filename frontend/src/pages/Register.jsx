@@ -24,6 +24,8 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  // The public demo must not invite visitors to pick real identity documents.
+  const isDemo = import.meta.env.VITE_DEMO === "true";
 
   // Scores password strength on four criteria (length ≥8, uppercase, digit, special char),
   // each worth 1 point; the strength bar and text label reflect the total score (0–4).
@@ -98,7 +100,7 @@ export default function Register() {
       return;
     }
 
-    if (!idOne || !idTwo) {
+    if (!isDemo && (!idOne || !idTwo)) {
       setError("Dexter's Law requires two forms of ID to register.");
       return;
     }
@@ -106,7 +108,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const [idOneB64, idTwoB64] = await Promise.all([toBase64(idOne), toBase64(idTwo)]);
+      const [idOneB64, idTwoB64] = isDemo ? [] : await Promise.all([toBase64(idOne), toBase64(idTwo)]);
 
       const result = await sendMessage("request.auth.register", {
         firstName,
@@ -118,9 +120,9 @@ export default function Register() {
         confirm,
         app_url: window.location.origin,
         id_one_b64: idOneB64,
-        id_one_name: idOne.name,
+        id_one_name: idOne?.name,
         id_two_b64: idTwoB64,
-        id_two_name: idTwo.name,
+        id_two_name: idTwo?.name,
       });
 
       if (result.success) {
@@ -262,6 +264,11 @@ export default function Register() {
       </div>
 
       {/* Dexter's Law Identity Verification Section */}
+      {isDemo ? (
+        <p style={styles.identityText}>
+          This is a demo, so no photo ID is needed. Please don't enter real personal details.
+        </p>
+      ) : (
       <div style={styles.identityContainer}>
         <h3 style={styles.identityTitle}>Dexter's Law Compliance</h3>
         <p style={styles.identityText}>
@@ -292,6 +299,7 @@ export default function Register() {
           {idTwo && <p style={styles.fileSuccess}>✓ {idTwo.name} attached</p>}
         </div>
       </div>
+      )}
 
       <button style={styles.button} type="submit" disabled={loading}>
         {loading ? "Creating Account..." : "Create Account"}
