@@ -29,7 +29,9 @@ describe("ApplicationForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Submit Application" }));
 
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledWith("request.application.submit", expect.objectContaining({
-      household_size: "2", hours_alone: "4 hours", handling_destruction: "Training", allergies: "Yes",
+      user_id: "1", dog_id: 3, dog_name: "Maple", full_name: "Test Person", first_name: "Test", email: "test@example.com",
+      phone: "5550100", address: "1 Test St", household_size: "2", other_pets_description: "None", hours_alone: "4 hours",
+      handling_destruction: "Training", reason_for_adopting: "Yes", allergies: "Yes",
     })));
   });
 });
