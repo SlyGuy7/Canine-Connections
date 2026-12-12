@@ -189,14 +189,22 @@ final class QueryHandler
     private function profileUpdate(array $d): array
     {
         if (!isset($d['user_id'])) return $this->fail('Missing user_id');
-        $sets   = 'first_name = ?, last_name = ?, phone = ?, address = ?';
-        $params = [$d['first_name'] ?? '', $d['last_name'] ?? '', $d['phone'] ?? '', $d['address'] ?? ''];
+        // Update only the fields in the request, so a single toggle cannot blank the others.
+        $sets   = [];
+        $params = [];
+        foreach (['first_name', 'last_name', 'phone', 'address'] as $field) {
+            if (array_key_exists($field, $d)) {
+                $sets[]   = "{$field} = ?";
+                $params[] = $d[$field] ?? '';
+            }
+        }
         if (array_key_exists('login_notifications', $d)) {
-            $sets    .= ', login_notifications = ?';
+            $sets[]   = 'login_notifications = ?';
             $params[] = $d['login_notifications'] ? 1 : 0;
         }
+        if ($sets === []) return ['success' => true];
         $params[] = (int)$d['user_id'];
-        $this->exec("UPDATE users SET {$sets} WHERE user_id = ?", $params);
+        $this->exec('UPDATE users SET ' . implode(', ', $sets) . ' WHERE user_id = ?', $params);
         return ['success' => true];
     }
 

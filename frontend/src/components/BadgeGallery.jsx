@@ -24,7 +24,7 @@ function computeEarnedBadges() {
   if (saved.length >= 1) earned.push("seeker");
   if (saved.length >= 10) earned.push("collector");
   if (apps.length > 0) earned.push("applicant");
-  if (apps.some(a => a.status === "Approved")) earned.push("approved");
+  if (apps.some(a => ["approved", "finalized"].includes(String(a.status).toLowerCase()))) earned.push("approved");
   if (entries.length >= 1) earned.push("writer");
   if (entries.length >= 10) earned.push("biographer");
   if (messages.length > 0) earned.push("talker");

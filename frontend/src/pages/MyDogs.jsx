@@ -66,12 +66,11 @@ export default function MyDogs() {
     setRemovingId(dog.dog_id);
     // Optimistic update: fade out and remove locally after 250ms animation, then sync to backend.
     setTimeout(() => {
-      // Filter the latest list, so a second removal during the fade does not undo the first.
-      setSavedDogs(current => {
-        const updated = current.filter(d => d.dog_id !== dog.dog_id);
-        localStorage.setItem("savedDogs", JSON.stringify(updated));
-        return updated;
-      });
+      // Start from the stored list, so a second removal during the fade does not undo the first.
+      // It is written here, not in a state updater, so it still happens if the page has been left.
+      const updated = JSON.parse(localStorage.getItem("savedDogs") || "[]").filter(d => d.dog_id !== dog.dog_id);
+      localStorage.setItem("savedDogs", JSON.stringify(updated));
+      setSavedDogs(updated);
       setRemovingId(current => (current === dog.dog_id ? null : current));
       addToast(`${dog.name} removed from your Vault`, "success");
       if (userId) sendMessage("request.saved_dogs.remove", { user_id: parseInt(userId), dog_id: dog.dog_id })

@@ -74,6 +74,13 @@ final class FrontendWorkerTest extends TestCase
         $this->assertSame([['user_id' => 5, 'dog_id' => 3]], $this->bus->requestsTo('bridge.saved_dogs.add'));
     }
 
+    public function testTogglingLoginAlertsForwardsNoProfileFields(): void
+    {
+        $this->bus->deliver('request.profile.update', ['_token' => $this->token(5), 'user_id' => 5, 'login_notifications' => true]);
+
+        $this->assertSame([['user_id' => 5, 'login_notifications' => 1]], $this->bus->requestsTo('bridge.profile.update'));
+    }
+
     public function testAdopterCannotApproveApplications(): void
     {
         $reply = $this->bus->deliver('request.application.approve', ['_token' => $this->token(5), 'application_id' => 1]);

@@ -86,8 +86,8 @@ export default function Profile() {
     }
   }
   const derived      = deriveFromEmail(displayEmail)
-  const firstName    = localStorage.getItem("userFirstName") || derived.first
-  const lastName     = localStorage.getItem("userLastName")  || derived.last
+  const firstName    = localStorage.getItem("userFirstName") ?? derived.first
+  const lastName     = localStorage.getItem("userLastName")  ?? derived.last
   const displayName  = `${firstName} ${lastName}`.trim() || displayEmail || "User"
 
   const phone   = localStorage.getItem("userPhone")   || ""
