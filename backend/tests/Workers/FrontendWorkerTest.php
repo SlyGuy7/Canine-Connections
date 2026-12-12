@@ -81,6 +81,13 @@ final class FrontendWorkerTest extends TestCase
         $this->assertSame([['user_id' => 5, 'login_notifications' => 1]], $this->bus->requestsTo('bridge.profile.update'));
     }
 
+    public function testNullProfileFieldsAreTreatedAsNotSent(): void
+    {
+        $this->bus->deliver('request.profile.update', ['_token' => $this->token(5), 'user_id' => 5, 'first_name' => null, 'phone' => null]);
+
+        $this->assertSame([['user_id' => 5]], $this->bus->requestsTo('bridge.profile.update'));
+    }
+
     public function testAdopterCannotApproveApplications(): void
     {
         $reply = $this->bus->deliver('request.application.approve', ['_token' => $this->token(5), 'application_id' => 1]);

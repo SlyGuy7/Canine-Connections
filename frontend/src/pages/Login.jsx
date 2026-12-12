@@ -70,8 +70,9 @@ export default function Login({ switchToForgot }) {
         setUserToken(result.token);
         const fName = user.first_name || user.firstName || "";
         const lName = user.last_name  || user.lastName  || "";
-        localStorage.setItem("userFirstName", fName);
-        localStorage.setItem("userLastName", lName);
+        // A name the server does not have is left unset, so pages can fall back to the email.
+        if (fName) localStorage.setItem("userFirstName", fName);
+        if (lName) localStorage.setItem("userLastName", lName);
         const fullName = `${fName} ${lName}`.trim();
         if (fullName) localStorage.setItem("userFullName", fullName);
         else localStorage.removeItem("userFullName");

@@ -64,18 +64,17 @@ export default function MyDogs() {
   function handleRemoveDog(dog) {
     const userId = localStorage.getItem("userId");
     setRemovingId(dog.dog_id);
-    // Optimistic update: fade out and remove locally after 250ms animation, then sync to backend.
+    // Store and send the removal now, while this is still the signed-in account; only the
+    // fade is delayed. Filtering the stored list keeps a second removal from undoing the first.
+    const updated = JSON.parse(localStorage.getItem("savedDogs") || "[]").filter(d => d.dog_id !== dog.dog_id);
+    localStorage.setItem("savedDogs", JSON.stringify(updated));
+    if (userId) sendMessage("request.saved_dogs.remove", { user_id: parseInt(userId), dog_id: dog.dog_id })
+      .then(r => { if (!r?.success) addToast("Could not sync removal.", "error"); })
+      .catch(() => addToast("Could not connect to server.", "error"));
     setTimeout(() => {
-      // Start from the stored list, so a second removal during the fade does not undo the first.
-      // It is written here, not in a state updater, so it still happens if the page has been left.
-      const updated = JSON.parse(localStorage.getItem("savedDogs") || "[]").filter(d => d.dog_id !== dog.dog_id);
-      localStorage.setItem("savedDogs", JSON.stringify(updated));
-      setSavedDogs(updated);
+      setSavedDogs(current => current.filter(d => d.dog_id !== dog.dog_id));
       setRemovingId(current => (current === dog.dog_id ? null : current));
       addToast(`${dog.name} removed from your Vault`, "success");
-      if (userId) sendMessage("request.saved_dogs.remove", { user_id: parseInt(userId), dog_id: dog.dog_id })
-        .then(r => { if (!r?.success) addToast("Could not sync removal.", "error"); })
-        .catch(() => addToast("Could not connect to server.", "error"));
     }, 250);
   }
 

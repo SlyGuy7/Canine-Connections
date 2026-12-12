@@ -30,6 +30,13 @@ describe("Login", () => {
     await vi.waitFor(() => expect(path()).toBe("/dashboard"));
   });
 
+  it("stores no name part the server does not have, so the email can stand in", async () => {
+    logInFrom("/landing");
+    await vi.waitFor(() => expect(localStorage.getItem("isAuthenticated")).toBe("true"));
+    expect(localStorage.getItem("userFirstName")).toBe("Test");
+    expect(localStorage.getItem("userLastName")).toBeNull();
+  });
+
   it("labels its fields", () => {
     render(<MemoryRouter><Login /></MemoryRouter>);
     expect(screen.getByLabelText("Email")).toHaveAttribute("type", "email");

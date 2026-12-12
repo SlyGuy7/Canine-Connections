@@ -63,6 +63,33 @@ describe("second review", () => {
     expect(JSON.parse(localStorage.getItem("savedDogs"))).toEqual([]);
   });
 
+  it.each([
+    ["notificationPrefs", "Notifications", "Shelter newsletter", { newsletter: true }, "true"],
+    ["privacyPrefs", "Privacy & Security", "Share profile with shelters", { shareProfile: false }, "false"],
+  ])("carries over choices saved under %s", (oldKey, tab, name, saved, checked) => {
+    localStorage.setItem(oldKey, JSON.stringify(saved));
+    const page = renderPage(<Settings />);
+    click(tab);
+    expect(screen.getByRole("switch", { name }).getAttribute("aria-checked")).toBe(checked);
+    page.unmount();
+    clearUserSession();
+    renderPage(<Settings />);
+    click(tab);
+    expect(screen.getByRole("switch", { name }).getAttribute("aria-checked")).toBe(checked);
+  });
+
+  it("does not touch the next account's list when accounts change during the fade", async () => {
+    const page = renderPage(<MyDogs />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove Ada from Vault" }));
+    page.unmount();
+    localStorage.setItem("userId", "2");
+    localStorage.setItem("savedDogs", JSON.stringify([{ dog_id: 1, name: "Ada" }]));
+    const sentBeforeSwitch = sendMessage.mock.calls.some(([type, body]) => type === "request.saved_dogs.remove" && body.user_id === 1);
+    await new Promise(r => setTimeout(r, 350));
+    expect(sentBeforeSwitch).toBe(true);
+    expect(JSON.parse(localStorage.getItem("savedDogs"))).toHaveLength(1);
+  });
+
   it("does not bring back a cleared name on My Profile", () => {
     localStorage.setItem("userEmail", "john.doe@example.com");
     localStorage.setItem("userFirstName", "");
