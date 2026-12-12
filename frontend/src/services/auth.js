@@ -36,9 +36,10 @@ export function setAdminToken(token) { localStorage.setItem(ADMIN_TOKEN_KEY, tok
 const KEEP_ON_LOGOUT = new Set(["canine_theme", "shelter_geocache", ADMIN_TOKEN_KEY,
   "adminRole", "adminUserId", "adminEmail", "adminFirstName"]);
 
-// Logs the user out of the main site: drops the token and every cached piece of their data.
+// Switches saved on this device are keyed by user id, so they can outlast a logout.
+// Logs the user out of the main site: drops the token and every other cached piece of their data.
 export function clearUserSession() {
-  Object.keys(localStorage).forEach(k => { if (!KEEP_ON_LOGOUT.has(k)) localStorage.removeItem(k); });
+  Object.keys(localStorage).forEach(k => { if (!KEEP_ON_LOGOUT.has(k) && !k.startsWith("devicePrefs:")) localStorage.removeItem(k); });
 }
 
 export function clearAdminSession() {

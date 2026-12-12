@@ -8,6 +8,7 @@ import { sendMessage } from "../services/messaging"
 import { useToast } from "../context/toast"
 import { NotebookPen } from "lucide-react"
 import "../logged-in.css"
+import { useDialog } from "../hooks/useDialog"
 
 // Pre-written milestone prompts shown as quick-start chips when a user has fewer than 3 entries.
 // Each milestone carries a hint string that pre-fills the Notes textarea placeholder.
@@ -42,6 +43,7 @@ export default function Journal() {
   const [deleteId, setDeleteId]   = useState(null)
   const [filterType, setFilterType] = useState("All")
   const { addToast } = useToast()
+  const dialogRef = useDialog(isModalOpen, () => closeModal())
 
   const userId = parseInt(localStorage.getItem("userId") || "0")
 
@@ -203,7 +205,7 @@ export default function Journal() {
 
       {isModalOpen && (
         <div className="app-backdrop" onClick={closeModal}>
-          <div className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="entry-title" onClick={e => e.stopPropagation()}>
+          <div ref={dialogRef} className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="entry-title" onClick={e => e.stopPropagation()}>
             <h2 className="app-h2" id="entry-title">{editingId ? "Edit Entry" : "New Journal Entry"}</h2>
             <form onSubmit={handleSave} className="app-stack" style={{ marginTop: "16px" }}>
               <div className="app-chips" role="group" aria-label="Entry type">

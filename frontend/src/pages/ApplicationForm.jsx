@@ -7,6 +7,7 @@ import { useToast } from "../context/toast";
 import confetti from "canvas-confetti";
 import { Dog } from "lucide-react"
 import "../logged-in.css"
+import { useDialog } from "../hooks/useDialog"
 
 // Reads the user's saved profile preferences from localStorage and maps them to application form defaults.
 // This avoids making users re-answer questions they've already set in their profile.
@@ -56,6 +57,7 @@ export default function ApplicationForm() {
   const [showReview, setShowReview] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const hasLoaded = useRef(false);
+  const dialogRef = useDialog(showReview, () => setShowReview(false));
 
   const defaults = profileToFormDefaults();
 
@@ -304,7 +306,7 @@ export default function ApplicationForm() {
 
       {showReview && (
         <div className="app-backdrop" onClick={e => { if (e.target === e.currentTarget) setShowReview(false); }}>
-          <div className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
+          <div ref={dialogRef} className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
             <h2 className="app-h2" id="review-title">Confirm your application</h2>
             <p className="app-muted">Applying for {targetDog.name}. Check your answers before submitting.</p>
             <dl className="app-facts">

@@ -6,6 +6,16 @@ use Database\QueryHandler;
 
 final class QueryHandlerTest extends DatabaseTestCase
 {
+    public function testPartialProfileUpdateKeepsTheOtherFields(): void
+    {
+        $user = $this->user('partial@example.com');
+        $this->ok('db.profile.update', ['user_id' => $user, 'first_name' => 'Ada', 'last_name' => 'L', 'phone' => '5550100', 'address' => '1 Test St']);
+        $this->ok('db.profile.update', ['user_id' => $user, 'login_notifications' => true]);
+
+        $row = $this->db()->query("SELECT first_name, last_name, phone, address, login_notifications FROM users WHERE user_id = {$user}")->fetch_row();
+        $this->assertEquals(['Ada', 'L', '5550100', '1 Test St', 1], $row);
+    }
+
     // Runs every queue with realistic input. Any query that references a missing column or
     // table surfaces here as a database error, which is how schema drift gets caught.
     public function testEveryQueueRunsAgainstTheSchema(): void

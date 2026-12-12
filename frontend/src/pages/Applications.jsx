@@ -7,6 +7,7 @@ import { useToast } from "../context/toast";
 import { Check, Clock, FileText, Hourglass, X } from "lucide-react"
 import { formatEnum } from "../utils/format"
 import "../logged-in.css"
+import { useDialog } from "../hooks/useDialog"
 
 // Maps each status string to the tone, icon, label, and message shown on the card.
 const STATUS_CONFIG = {
@@ -43,6 +44,7 @@ export default function Applications() {
   const [loading, setLoading]           = useState(true);
   // The application currently shown in the details modal (null = modal closed).
   const [viewApp, setViewApp]           = useState(null);
+  const dialogRef = useDialog(Boolean(viewApp), () => setViewApp(null));
   const navigate    = useNavigate();
   const { addToast } = useToast();
   // Prevents double-fetching when React StrictMode mounts the component twice in dev.
@@ -148,7 +150,7 @@ export default function Applications() {
 
       {viewApp && (
         <div className="app-backdrop" onClick={() => setViewApp(null)}>
-          <div className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="app-details" onClick={e => e.stopPropagation()}>
+          <div ref={dialogRef} className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="app-details" onClick={e => e.stopPropagation()}>
             <h2 className="app-h2" id="app-details">Application Details</h2>
             <dl className="app-facts">
               <div><dt>Application ID</dt><dd>#{viewApp.application_id}</dd></div>

@@ -430,13 +430,13 @@ final class FrontendWorker
 
     public function handleProfileUpdate(array $data, $msg, ?string $corrId): void
     {
-        $payload = [
-            'user_id'    => $data['user_id'],
-            'first_name' => $this->enc((string)($data['first_name'] ?? '')),
-            'last_name'  => $this->enc((string)($data['last_name']  ?? '')),
-            'phone'      => $this->enc((string)($data['phone']      ?? '')),
-            'address'    => $this->enc((string)($data['address']    ?? '')),
-        ];
+        // Only forward what was sent: a field left out must not blank the stored value.
+        $payload = ['user_id' => $data['user_id']];
+        foreach (['first_name', 'last_name', 'phone', 'address'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $payload[$field] = $this->enc((string)$data[$field]);
+            }
+        }
         if (array_key_exists('login_notifications', $data)) {
             $payload['login_notifications'] = $data['login_notifications'] ? 1 : 0;
         }
