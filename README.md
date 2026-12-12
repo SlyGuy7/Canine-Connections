@@ -221,7 +221,7 @@ Runs `composer install` for the right component and (re)writes the systemd unit 
 ### Upgrading existing servers to this version
 1. **RabbitMQ:** run `sudo infra/rabbitmq/setup_web_user.sh` on a broker node, put that user in `frontend/.env`, then change the admin password (it was previously shipped to browsers).
 2. **backend/.env:** make sure `APP_KEY` is set (same value on every node) and add `APP_URL=https://canineconnections.org`.
-3. **Database:** run `database/sql/migrations/001_create_saved_dogs.sql` (safe if the table exists).
+3. **Database:** run `database/sql/migrations/001_create_saved_dogs.sql` (safe if the table exists), then `002_add_application_answers.sql` (once, before deploying the workers that use it).
 4. Deploy the backend and frontend together (`./scripts/deploy.sh`) and re-run `./scripts/setup_services.sh <role>` on each VM so `composer install` picks up the updated dependencies. Existing browser sessions will be asked to log in again.
 
 ### Configuration / secrets

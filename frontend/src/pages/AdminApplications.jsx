@@ -248,6 +248,9 @@ export default function AdminApplications() {
                           { label:'Has Children',   value: app.has_children != null ? (app.has_children ? 'Yes' : 'No') : null },
                           { label:'Has Other Pets', value: app.has_other_pets != null ? (app.has_other_pets ? 'Yes' : 'No') : null },
                           { label:'Vet Reference',  value: app.vet_reference },
+                          { label:'Household Size', value: app.household_size },
+                          { label:'Hours Alone',    value: app.hours_alone },
+                          { label:'Allergies',      value: app.allergies },
                           { label:'Submitted',      value: fmt(app.submitted_at) },
                         ].filter(f => f.value).map(field => (
                           <div key={field.label}>
@@ -261,6 +264,13 @@ export default function AdminApplications() {
                         <div style={{ marginBottom:'16px' }}>
                           <p style={{ margin:'0 0 6px 0', fontSize:'11px', fontWeight:'700', color: A.subtle, textTransform:'uppercase', letterSpacing:'0.05em' }}>Prior Experience</p>
                           <p style={{ margin:0, color:'#bbb', fontSize:'13px', lineHeight:'1.6', background:'#0d0d0d', padding:'12px 16px', borderRadius:'8px', border:`1px solid ${A.border}` }}>{app.prior_pet_experience}</p>
+                        </div>
+                      )}
+
+                      {app.handling_destruction && (
+                        <div style={{ marginBottom:'16px' }}>
+                          <p style={{ margin:'0 0 6px 0', fontSize:'11px', fontWeight:'700', color: A.subtle, textTransform:'uppercase', letterSpacing:'0.05em' }}>Handling Destructive Behavior</p>
+                          <p style={{ margin:0, color:'#bbb', fontSize:'13px', lineHeight:'1.6', background:'#0d0d0d', padding:'12px 16px', borderRadius:'8px', border:`1px solid ${A.border}` }}>{app.handling_destruction}</p>
                         </div>
                       )}
 
