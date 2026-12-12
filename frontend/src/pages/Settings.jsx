@@ -36,7 +36,13 @@ const TABS = [
 ]
 
 // Switches saved on this device, on top of the defaults.
-function readPrefs(key, defaults) {
+// Choices saved under the earlier, unscoped key move to the new one the first time they are read.
+function readPrefs(key, oldKey, defaults) {
+  const old = localStorage.getItem(oldKey)
+  if (old !== null) {
+    if (localStorage.getItem(key) === null) localStorage.setItem(key, old)
+    localStorage.removeItem(oldKey)
+  }
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(key) || '{}') } }
   catch { return defaults }
 }
@@ -100,9 +106,9 @@ export default function Settings() {
 
   const notifsKey  = `devicePrefs:notifications:${localStorage.getItem('userId')}`
   const privacyKey = `devicePrefs:privacy:${localStorage.getItem('userId')}`
-  const [notifs, setNotifs] = useState(() => readPrefs(notifsKey, { applicationUpdates: true, newMatches: true, meetGreetReminders: false, newsletter: false }))
+  const [notifs, setNotifs] = useState(() => readPrefs(notifsKey, 'notificationPrefs', { applicationUpdates: true, newMatches: true, meetGreetReminders: false, newsletter: false }))
   const [privacy, setPrivacy] = useState(() => ({
-    ...readPrefs(privacyKey, { shareProfile: true, usageData: false }),
+    ...readPrefs(privacyKey, 'privacyPrefs', { shareProfile: true, usageData: false }),
     loginAlerts: localStorage.getItem('loginAlerts') === 'true',
   }))
   // Last-saved values; the unsaved-changes guards compare against these.

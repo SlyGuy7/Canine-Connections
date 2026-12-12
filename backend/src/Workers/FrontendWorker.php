@@ -433,7 +433,7 @@ final class FrontendWorker
         // Only forward what was sent: a field left out must not blank the stored value.
         $payload = ['user_id' => $data['user_id']];
         foreach (['first_name', 'last_name', 'phone', 'address'] as $field) {
-            if (array_key_exists($field, $data)) {
+            if (isset($data[$field])) {
                 $payload[$field] = $this->enc((string)$data[$field]);
             }
         }
