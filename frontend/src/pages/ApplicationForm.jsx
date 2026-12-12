@@ -5,7 +5,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { sendMessage } from "../services/messaging";
 import { useToast } from "../context/toast";
 import confetti from "canvas-confetti";
-import { Dog, UserRound } from "lucide-react"
+import { Dog } from "lucide-react"
+import "../logged-in.css"
 
 // Reads the user's saved profile preferences from localStorage and maps them to application form defaults.
 // This avoids making users re-answer questions they've already set in their profile.
@@ -36,40 +37,13 @@ function profileToFormDefaults() {
   return { residenceType, yardType, currentAnimals, hoursAlone, allergies, priorExperience };
 }
 
-// Reusable inline style objects for form inputs to avoid repeating the same style object.
-const INPUT = {
-  width: "100%", padding: "12px 14px", borderRadius: "10px",
-  border: "1px solid #e5ddd6", fontSize: "15px", fontFamily: "var(--font-sans)",
-  color: "var(--text-primary)", outline: "none", boxSizing: "border-box", background: "var(--card-bg)",
-};
-const SELECT   = { ...INPUT, cursor: "pointer" };
-const TEXTAREA = { ...INPUT, resize: "vertical" };
-
-// Wraps a form input with a labelled block. The required prop appends a red asterisk.
-function Field({ label, required, children }) {
+// One titled group of questions.
+function SectionCard({ title, children }) {
   return (
-    <div>
-      <label style={{ display: "block", marginBottom: "8px", fontWeight: "600", fontSize: "14px", color: "var(--text-primary)" }}>
-        {label}{required && <span style={{ color: "#ef4444", marginLeft: "4px" }}>*</span>}
-      </label>
+    <section className="app-card app-pad app-stack">
+      <h2 className="app-h2">{title}</h2>
       {children}
-    </div>
-  );
-}
-
-// Renders a numbered section card with a header and scrollable content area.
-// Used for the four application sections (Contact, Household, Care & Lifestyle, Agreements).
-function SectionCard({ number, title, children }) {
-  return (
-    <div style={{ background: "var(--card-bg)", border: "1px solid var(--border)", borderRadius: "20px", overflow: "hidden" }}>
-      <div style={{ padding: "18px 24px", borderBottom: "1px solid #f5ede4", display: "flex", alignItems: "center", gap: "12px" }}>
-        <span style={{ width: "28px", height: "28px", borderRadius: "50%", background: "#a8662b", color: "white", fontSize: "13px", fontWeight: "800", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{number}</span>
-        <span style={{ fontSize: "16px", fontWeight: "700", color: "var(--text-primary)" }}>{title}</span>
-      </div>
-      <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: "20px" }}>
-        {children}
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -81,7 +55,6 @@ export default function ApplicationForm() {
   const [targetDog, setTargetDog]   = useState(null);
   const [showReview, setShowReview] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [focusedField, setFocusedField] = useState(null);
   const hasLoaded = useRef(false);
 
   const defaults = profileToFormDefaults();
@@ -134,8 +107,6 @@ export default function ApplicationForm() {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
-
-  const focusStyle = name => name === focusedField ? { border: "1.5px solid #a8662b" } : {};
 
   const handleOpenReview = e => {
     e.preventDefault();
@@ -207,225 +178,152 @@ export default function ApplicationForm() {
   const profileFilled = Object.values(profileToFormDefaults()).some(v => v && v !== "No" && v !== "Single Family Home" && v !== "No yard");
 
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto", padding: "0 0 100px 0", fontFamily: "var(--font-sans)" }}>
+    <div className="app-page">
+      <header>
+        <h1 className="app-title">Adoption Application</h1>
+        <p className="app-lead">Fields marked * are required.{profileFilled && " Some are filled in from your profile, so check them."}</p>
+      </header>
 
-      {/* Header */}
-      <div style={{ marginBottom: "28px" }}>
-<h1 style={{ margin: "0 0 4px 0", fontSize: "28px", fontWeight: "800", color: "var(--text-primary)" }}>Adoption Application</h1>
-        <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "15px" }}>Complete all required fields to apply for adoption.</p>
-      </div>
+      <div className="app-columns is-aside-last">
+        <form onSubmit={handleOpenReview} className="app-stack">
 
-      {/* Profile pre-fill notice */}
-      {profileFilled && (
-        <div style={{ background: "var(--brand-soft)", border: "1px solid #fed7aa", borderRadius: "14px", padding: "12px 18px", marginBottom: "24px", display: "flex", alignItems: "center", gap: "10px" }}>
-          <span style={{ fontSize: "18px" }}><UserRound size={14} strokeWidth={1.5} /></span>
-          <span style={{ fontSize: "13px", color: "#92400e" }}>
-            Some fields have been pre-filled from your profile. Review and adjust as needed.
-          </span>
-        </div>
-      )}
-
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 280px", gap: "28px", alignItems: "start" }}>
-
-        {/* ── Form ── */}
-        <form onSubmit={handleOpenReview} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-
-          <SectionCard number="1" title="Contact Information">
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-              <Field label="First Name" required>
-                <input required name="firstName" value={formData.firstName} onChange={handleChange}
-                  onFocus={() => setFocusedField("firstName")} onBlur={() => setFocusedField(null)}
-                  style={{ ...INPUT, ...focusStyle("firstName") }} />
-              </Field>
-              <Field label="Last Name" required>
-                <input required name="lastName" value={formData.lastName} onChange={handleChange}
-                  onFocus={() => setFocusedField("lastName")} onBlur={() => setFocusedField(null)}
-                  style={{ ...INPUT, ...focusStyle("lastName") }} />
-              </Field>
+          <SectionCard title="Contact information">
+            <div className="app-fields">
+              <label className="app-field"><span>First Name<em className="app-required" aria-hidden="true">*</em></span>
+                <input required name="firstName" value={formData.firstName} onChange={handleChange} />
+              </label>
+              <label className="app-field"><span>Last Name<em className="app-required" aria-hidden="true">*</em></span>
+                <input required name="lastName" value={formData.lastName} onChange={handleChange} />
+              </label>
+              <label className="app-field"><span>Email<em className="app-required" aria-hidden="true">*</em></span>
+                <input required type="email" name="email" value={formData.email} onChange={handleChange} />
+              </label>
+              <label className="app-field"><span>Phone<em className="app-required" aria-hidden="true">*</em></span>
+                <input required name="phone" value={formData.phone} onChange={handleChange} maxLength={20} placeholder="e.g. (555) 123-4567" />
+              </label>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-              <Field label="Email" required>
-                <input required type="email" name="email" value={formData.email} onChange={handleChange}
-                  onFocus={() => setFocusedField("email")} onBlur={() => setFocusedField(null)}
-                  style={{ ...INPUT, ...focusStyle("email") }} />
-              </Field>
-              <Field label="Phone" required>
-                <input required name="phone" value={formData.phone} onChange={handleChange}
-                  onFocus={() => setFocusedField("phone")} onBlur={() => setFocusedField(null)}
-                  maxLength={20} placeholder="e.g. (555) 123-4567"
-                  style={{ ...INPUT, ...focusStyle("phone") }} />
-              </Field>
-            </div>
-            <Field label="Home Address" required>
-              <input required name="address" value={formData.address} onChange={handleChange}
-                onFocus={() => setFocusedField("address")} onBlur={() => setFocusedField(null)}
-                style={{ ...INPUT, ...focusStyle("address") }} />
-            </Field>
+            <label className="app-field"><span>Home Address<em className="app-required" aria-hidden="true">*</em></span>
+              <input required name="address" value={formData.address} onChange={handleChange} />
+            </label>
           </SectionCard>
 
-          <SectionCard number="2" title="Your Household">
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-              <Field label="Number of people in the household" required>
-                <select required name="householdSize" value={formData.householdSize} onChange={handleChange} style={SELECT}>
-                  <option value="">Select…</option>
+          <SectionCard title="Your household">
+            <div className="app-fields">
+              <label className="app-field"><span>Number of people in the household<em className="app-required" aria-hidden="true">*</em></span>
+                <select required name="householdSize" value={formData.householdSize} onChange={handleChange}>
+                  <option value="">Select...</option>
                   <option>1 — just me</option>
                   <option>2</option>
                   <option>3</option>
                   <option>4</option>
                   <option>5 or more</option>
                 </select>
-              </Field>
-              <Field label="Are there children in the household?" required>
-                <select name="hasChildren" value={formData.hasChildren} onChange={handleChange} style={SELECT}>
+              </label>
+              <label className="app-field"><span>Are there children in the household?<em className="app-required" aria-hidden="true">*</em></span>
+                <select name="hasChildren" value={formData.hasChildren} onChange={handleChange}>
                   <option value="No">No</option>
                   <option value="Yes — under 5">Yes — under 5</option>
                   <option value="Yes — ages 5 to 12">Yes — ages 5 to 12</option>
                   <option value="Yes — teenagers">Yes — teenagers (13+)</option>
                 </select>
-              </Field>
-            </div>
-            <Field label="Current pets — species, breed, age (or None)" required>
-              <textarea required name="currentAnimals" value={formData.currentAnimals} onChange={handleChange} rows="3"
-                onFocus={() => setFocusedField("currentAnimals")} onBlur={() => setFocusedField(null)}
-                placeholder="e.g. Golden Retriever, 3 yrs — or None"
-                style={{ ...TEXTAREA, ...focusStyle("currentAnimals") }} />
-            </Field>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
-              <Field label="Residence type" required>
-                <select name="residenceType" value={formData.residenceType} onChange={handleChange} style={SELECT}>
+              </label>
+              <label className="app-field"><span>Residence type<em className="app-required" aria-hidden="true">*</em></span>
+                <select name="residenceType" value={formData.residenceType} onChange={handleChange}>
                   <option>Single Family Home</option>
                   <option>Apartment</option>
                   <option>Condo / Townhouse</option>
                 </select>
-              </Field>
-              <Field label="Outdoor space" required>
-                <select name="yardType" value={formData.yardType} onChange={handleChange} style={SELECT}>
+              </label>
+              <label className="app-field"><span>Outdoor space<em className="app-required" aria-hidden="true">*</em></span>
+                <select name="yardType" value={formData.yardType} onChange={handleChange}>
                   <option>Fenced yard</option>
                   <option>Open yard</option>
                   <option>No yard</option>
                 </select>
-              </Field>
+              </label>
             </div>
+            <label className="app-field"><span>Current pets: species, breed, age (or None)<em className="app-required" aria-hidden="true">*</em></span>
+              <textarea required name="currentAnimals" value={formData.currentAnimals} onChange={handleChange} rows="3" placeholder="e.g. Golden Retriever, 3 yrs, or None" />
+            </label>
           </SectionCard>
 
-          <SectionCard number="3" title="Care & Lifestyle">
-            <Field label="How many hours per day would the dog be alone?" required>
-              <input required name="hoursAlone" value={formData.hoursAlone} onChange={handleChange}
-                onFocus={() => setFocusedField("hoursAlone")} onBlur={() => setFocusedField(null)}
-                placeholder="e.g. 4–6 hours on weekdays"
-                style={{ ...INPUT, ...focusStyle("hoursAlone") }} />
-            </Field>
-            <Field label="How would you handle destructive behavior?" required>
-              <textarea required name="handlingDestruction" value={formData.handlingDestruction} onChange={handleChange} rows="3"
-                onFocus={() => setFocusedField("handlingDestruction")} onBlur={() => setFocusedField(null)}
-                placeholder="Describe your approach to training and correction..."
-                style={{ ...TEXTAREA, ...focusStyle("handlingDestruction") }} />
-            </Field>
-            <Field label="Are you prepared for an adjustment period? What does that look like for you?" required>
-              <textarea required name="adjustmentPeriod" value={formData.adjustmentPeriod} onChange={handleChange} rows="3"
-                onFocus={() => setFocusedField("adjustmentPeriod")} onBlur={() => setFocusedField(null)}
-                placeholder="Describe how you would help the dog settle in..."
-                style={{ ...TEXTAREA, ...focusStyle("adjustmentPeriod") }} />
-            </Field>
-            <Field label="Any pet allergies in the household?" required>
-              <select name="allergies" value={formData.allergies} onChange={handleChange} style={SELECT}>
+          <SectionCard title="Care and lifestyle">
+            <label className="app-field"><span>How many hours per day would the dog be alone?<em className="app-required" aria-hidden="true">*</em></span>
+              <input required name="hoursAlone" value={formData.hoursAlone} onChange={handleChange} placeholder="e.g. 4 to 6 hours on weekdays" />
+            </label>
+            <label className="app-field"><span>How would you handle destructive behavior?<em className="app-required" aria-hidden="true">*</em></span>
+              <textarea required name="handlingDestruction" value={formData.handlingDestruction} onChange={handleChange} rows="3" placeholder="Your approach to training and correction" />
+            </label>
+            <label className="app-field"><span>Are you prepared for an adjustment period? What does that look like for you?<em className="app-required" aria-hidden="true">*</em></span>
+              <textarea required name="adjustmentPeriod" value={formData.adjustmentPeriod} onChange={handleChange} rows="3" placeholder="How you would help the dog settle in" />
+            </label>
+            <label className="app-field"><span>Any pet allergies in the household?<em className="app-required" aria-hidden="true">*</em></span>
+              <select name="allergies" value={formData.allergies} onChange={handleChange}>
                 <option value="No">No</option>
                 <option value="Yes">Yes</option>
               </select>
-            </Field>
+            </label>
           </SectionCard>
 
-          <SectionCard number="4" title="Agreements">
-            <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              {[
-                { name: "agreeToHomeVisit", text: "I agree to a home visit if requested by the shelter" },
-                { name: "agreeToFee",       text: "I understand that an adoption fee may apply" },
-              ].map(({ name, text }) => (
-                <label key={name} style={{ display: "flex", alignItems: "center", gap: "14px", cursor: "pointer", padding: "14px 18px", borderRadius: "12px", border: `1px solid ${formData[name] ? "#a8662b" : "#e5ddd6"}`, background: formData[name] ? "var(--brand-soft)" : "white", transition: "all 0.15s" }}>
-                  <input type="checkbox" name={name} checked={formData[name]} onChange={handleChange} style={{ width: "18px", height: "18px", accentColor: "#a8662b", flexShrink: 0 }} />
-                  <span style={{ fontSize: "14px", fontWeight: "500", color: formData[name] ? "#92400e" : "#2f241d" }}>{text} <span style={{ color: "#ef4444" }}>*</span></span>
-                </label>
-              ))}
-            </div>
+          <SectionCard title="Agreements">
+            {[
+              { name: "agreeToHomeVisit", text: "I agree to a home visit if requested by the shelter" },
+              { name: "agreeToFee",       text: "I understand that an adoption fee may apply" },
+            ].map(({ name, text }) => (
+              <label key={name} className="app-check">
+                <input type="checkbox" name={name} checked={formData[name]} onChange={handleChange} />
+                <span>{text}<em className="app-required" aria-hidden="true">*</em></span>
+              </label>
+            ))}
           </SectionCard>
 
-          <button
-            type="submit"
-            style={{ width: "100%", padding: "16px", borderRadius: "14px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "16px", cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.28)" }}
-          >
-            Review Application →
-          </button>
+          <button type="submit" className="btn btn-primary btn-lg">Review application</button>
         </form>
 
-        {/* ── Dog sidebar ── */}
-        <div style={{ position: "sticky", top: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
-          <div style={{ background: "var(--card-bg)", borderRadius: "20px", overflow: "hidden", border: "1px solid var(--border)" }}>
+        <aside className="app-stack">
+          <div className="app-card app-aside">
             {photos[0]
-              ? <img src={photos[0]} alt={targetDog.name} style={{ width: "100%", height: "180px", objectFit: "cover" }} />
-              : <div style={{ width: "100%", height: "140px", background: "var(--brand-soft)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "52px" }}><Dog size={42} strokeWidth={1.5} /></div>
-            }
-            <div style={{ padding: "18px 20px" }}>
-              <p style={{ margin: "0 0 2px 0", fontSize: "11px", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Applying for</p>
-              <h3 style={{ margin: "0 0 4px 0", fontSize: "20px", fontWeight: "800", color: "var(--text-primary)" }}>{targetDog.name}</h3>
-              <p style={{ margin: 0, fontSize: "13px", color: "#a8662b", fontWeight: "600" }}>{targetDog.breed}</p>
+              ? <img className="app-photo" src={photos[0]} alt={targetDog.name} />
+              : <div className="app-photo"><Dog size={48} strokeWidth={1.5} /></div>}
+            <div className="app-pad">
+              <h2 className="app-h2">Applying for {targetDog.name}</h2>
+              <p className="app-muted">{targetDog.breed}</p>
             </div>
           </div>
-
-          <div style={{ background: "var(--bg-primary)", border: "1px solid var(--border)", borderRadius: "16px", padding: "16px 18px" }}>
-            <p style={{ margin: "0 0 8px 0", fontSize: "12px", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>What happens next</p>
-            <ol style={{ margin: 0, paddingLeft: "18px", color: "var(--text-muted)", fontSize: "13px", lineHeight: "2" }}>
+          <div className="app-card app-pad app-aside">
+            <h2 className="app-h2">What happens next</h2>
+            <ol>
               <li>Review your answers</li>
               <li>Submit the application</li>
-              <li>Shelter reviews within 3–5 days</li>
-              <li>Schedule a meet &amp; greet</li>
+              <li>Shelter reviews in 3 to 5 days</li>
+              <li>Schedule a meet and greet</li>
             </ol>
           </div>
-        </div>
+        </aside>
       </div>
 
-      {/* ── Review modal ── */}
       {showReview && (
-        <div
-          onClick={e => { if (e.target === e.currentTarget) setShowReview(false); }}
-          style={{ position: "fixed", inset: 0, background: "rgba(47,36,29,0.6)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: "20px" }}
-        >
-          <div style={{ background: "var(--card-bg)", borderRadius: "24px", maxWidth: "580px", width: "100%", maxHeight: "90vh", overflowY: "auto", boxShadow: "0 24px 60px rgba(0,0,0,0.25)" }}>
-
-            {/* Modal header */}
-            <div style={{ padding: "28px 32px 20px", borderBottom: "1px solid #f5ede4" }}>
-              <h2 style={{ margin: "0 0 4px 0", fontSize: "22px", fontWeight: "800", color: "var(--text-primary)" }}>Confirm Your Application</h2>
-              <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "14px" }}>Applying for <strong style={{ color: "var(--text-primary)" }}>{targetDog.name}</strong> — review before submitting</p>
-            </div>
-
-            {/* Summary */}
-            <div style={{ padding: "24px 32px", display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div className="app-backdrop" onClick={e => { if (e.target === e.currentTarget) setShowReview(false); }}>
+          <div className="app-card app-modal" role="dialog" aria-modal="true" aria-labelledby="review-title">
+            <h2 className="app-h2" id="review-title">Confirm your application</h2>
+            <p className="app-muted">Applying for {targetDog.name}. Check your answers before submitting.</p>
+            <dl className="app-facts">
               {[
-                { label: "Full name",     value: `${formData.firstName} ${formData.lastName}` },
-                { label: "Email",         value: formData.email },
-                { label: "Phone",         value: formData.phone },
-                { label: "Address",       value: formData.address },
-                { label: "Household size", value: formData.householdSize },
-                { label: "Children",      value: formData.hasChildren },
-                { label: "Current pets",  value: formData.currentAnimals },
-                { label: "Residence",     value: `${formData.residenceType} — ${formData.yardType}` },
-                { label: "Hours alone",   value: formData.hoursAlone },
-                { label: "Allergies",     value: formData.allergies },
-              ].map(({ label, value }) => (
-                <div key={label} style={{ display: "flex", gap: "12px", padding: "10px 14px", borderRadius: "10px", background: "var(--bg-primary)", border: "1px solid #f5ede4" }}>
-                  <span style={{ fontSize: "13px", fontWeight: "700", color: "var(--text-muted)", width: "110px", flexShrink: 0 }}>{label}</span>
-                  <span style={{ fontSize: "13px", color: "var(--text-primary)", wordBreak: "break-word" }}>{value || <em style={{ color: "var(--text-subtle)" }}>—</em>}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Actions */}
-            <div style={{ padding: "20px 32px 28px", display: "flex", gap: "12px" }}>
-              <button onClick={() => setShowReview(false)} style={{ flex: 1, padding: "14px", borderRadius: "12px", border: "1px solid #e5ddd6", background: "var(--card-bg)", fontWeight: "700", fontSize: "15px", cursor: "pointer", color: "var(--text-primary)" }}>
-                ← Edit
-              </button>
-              <button onClick={handleFinalSubmit} disabled={submitting} style={{ flex: 2, padding: "14px", borderRadius: "12px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", boxShadow: "0 4px 12px rgba(168, 102, 43,0.3)", opacity: submitting ? 0.7 : 1 }}>
-                {submitting ? "Submitting…" : "Submit Application"}
-              </button>
+                ["Full name",      `${formData.firstName} ${formData.lastName}`],
+                ["Email",          formData.email],
+                ["Phone",          formData.phone],
+                ["Address",        formData.address],
+                ["Household size", formData.householdSize],
+                ["Children",       formData.hasChildren],
+                ["Current pets",   formData.currentAnimals],
+                ["Residence",      `${formData.residenceType}, ${formData.yardType}`],
+                ["Hours alone",    formData.hoursAlone],
+                ["Allergies",      formData.allergies],
+              ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "Not answered"}</dd></div>)}
+            </dl>
+            <div className="app-actions is-fill" style={{ marginTop: "20px" }}>
+              <button className="btn btn-secondary" onClick={() => setShowReview(false)}>Edit</button>
+              <button className="btn btn-primary" onClick={handleFinalSubmit} disabled={submitting}>{submitting ? "Submitting..." : "Submit Application"}</button>
             </div>
           </div>
         </div>

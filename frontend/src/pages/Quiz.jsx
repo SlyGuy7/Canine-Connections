@@ -7,7 +7,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { sendMessage } from "../services/messaging";
 import { useDataCache } from "../context/dataCache";
 import { useToast } from "../context/toast";
-import { Lightbulb, PawPrint, Puzzle, UserRound } from "lucide-react"
+import { PawPrint, Puzzle } from "lucide-react"
+import "../logged-in.css"
 
 // Friendlier display text for question strings returned by the database.
 // Keys are lowercase versions of the original DB strings.
@@ -130,20 +131,6 @@ function buildPreFill(questions, prefs) {
   return prefilled;
 }
 
-// Placeholder shimmer card shown while questions are loading.
-function QuestionSkeleton() {
-  return (
-    <div style={{ background: "var(--card-bg)", borderRadius: "20px", border: "1px solid var(--border)", padding: "28px", display: "flex", flexDirection: "column", gap: "14px" }}>
-      <div style={{ height: "16px", width: "70%", borderRadius: "8px", background: "linear-gradient(90deg, #f3e8de 25%, #faf0e8 50%, #f3e8de 75%)", backgroundSize: "200% 100%", animation: "shimmer 1.4s infinite" }} />
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
-        {[80, 65, 75, 55].map((w, i) => (
-          <div key={i} style={{ height: "46px", width: "100%", borderRadius: "10px", background: "linear-gradient(90deg, #f3e8de 25%, #faf0e8 50%, #f3e8de 75%)", backgroundSize: "200% 100%", animation: "shimmer 1.4s infinite" }} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function Quiz() {
   const [questions, setQuestions]         = useState([]);
@@ -260,31 +247,15 @@ export default function Quiz() {
 
   if (alreadyCompleted) {
     return (
-      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "0 0 60px 0" }}>
-        <div style={{ marginBottom: "28px" }}>
-          <h1 style={{ margin: "0 0 6px 0", fontSize: "28px", fontWeight: "800", color: "var(--text-primary)" }}>Compatibility Quiz</h1>
-        </div>
-        <div style={{ background: "var(--card-bg)", borderRadius: "24px", border: "1px solid var(--border)", padding: "56px 40px", textAlign: "center" }}>
-          <div style={{ fontSize: "64px", marginBottom: "20px" }}><PawPrint size={51} strokeWidth={1.5} /></div>
-          <h2 style={{ margin: "0 0 10px 0", fontSize: "22px", fontWeight: "800", color: "var(--text-primary)" }}>
-            You've already taken the quiz!
-          </h2>
-          <p style={{ margin: "0 0 36px 0", color: "var(--text-muted)", fontSize: "15px", lineHeight: "1.6" }}>
-            Your matches are saved. Would you like to view them, or start fresh with a new quiz?
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px", maxWidth: "320px", margin: "0 auto" }}>
-            <button
-              onClick={() => navigate("/quiz-results")}
-              style={{ padding: "15px 28px", borderRadius: "14px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer", boxShadow: "0 4px 16px rgba(168, 102, 43,0.3)" }}
-            >
-              View My Matches →
-            </button>
-            <button
-              onClick={handleRetake}
-              style={{ padding: "14px 28px", borderRadius: "14px", border: "2px solid #e2d9d0", background: "var(--card-bg)", color: "var(--text-muted)", fontWeight: "600", fontSize: "15px", cursor: "pointer" }}
-            >
-              Take It Again
-            </button>
+      <div className="app-page is-narrow">
+        <header><h1 className="app-title">Compatibility Quiz</h1></header>
+        <div className="app-card app-empty">
+          <PawPrint size={48} strokeWidth={1.5} aria-hidden="true" />
+          <h2>You've already taken the quiz</h2>
+          <p>Your matches are saved. View them, or start again.</p>
+          <div className="app-actions" style={{ justifyContent: "center" }}>
+            <button className="btn btn-primary" onClick={() => navigate("/quiz-results")}>View my matches</button>
+            <button className="btn btn-secondary" onClick={handleRetake}>Take it again</button>
           </div>
         </div>
       </div>
@@ -292,154 +263,64 @@ export default function Quiz() {
   }
 
   return (
-    <div style={{ maxWidth: "720px", margin: "0 auto", padding: "0 0 60px 0" }}>
+    <div className="app-page is-narrow app-quiz">
+      <header>
+        <h1 className="app-title">Compatibility Quiz</h1>
+        <p className="app-lead">{loading ? "Loading questions..." : `Answer all ${questions.length} questions to find your match.`}</p>
+      </header>
 
-      {/* Header */}
-      <div style={{ marginBottom: "28px" }}>
-        <h1 style={{ margin: "0 0 6px 0", fontSize: "28px", fontWeight: "800", color: "var(--text-primary)" }}>Compatibility Quiz</h1>
-        <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "15px" }}>
-          {loading ? "Loading questions…" : `Answer all ${questions.length} questions to find your ideal match.`}
+      {!loading && !error && (
+        <p className="app-muted">
+          {hasProfile && prefilledCount > 0
+            ? <>{prefilledCount} answer{prefilledCount !== 1 ? "s" : ""} filled in from your profile. Check them, or <Link to="/profile">edit your profile</Link>.</>
+            : !hasProfile && <><Link to="/profile">Complete your profile</Link> to have answers filled in next time.</>}
         </p>
-      </div>
-
-      {/* Profile pre-fill banner */}
-      {!loading && !error && hasProfile && prefilledCount > 0 && (
-        <div style={{ background: "var(--brand-soft)", border: "1px solid #fed7aa", borderRadius: "16px", padding: "14px 20px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "12px" }}>
-          <span style={{ fontSize: "20px", flexShrink: 0 }}><UserRound size={16} strokeWidth={1.5} /></span>
-          <div style={{ flex: 1 }}>
-            <span style={{ fontSize: "14px", fontWeight: "700", color: "#92400e" }}>
-              {prefilledCount} answer{prefilledCount !== 1 ? "s" : ""} pre-filled from your profile.
-            </span>
-            <span style={{ fontSize: "13px", color: "#8a5526", marginLeft: "6px" }}>
-              Review them below and adjust anything that doesn't fit.
-            </span>
-          </div>
-          <Link to="/profile" style={{ fontSize: "12px", color: "#a8662b", fontWeight: "700", textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0 }}>
-            Edit Profile →
-          </Link>
-        </div>
       )}
 
-      {/* No profile nudge */}
-      {!loading && !error && !hasProfile && (
-        <div style={{ background: "#f9fafb", border: "1px solid #e5e7eb", borderRadius: "16px", padding: "14px 20px", marginBottom: "20px", display: "flex", alignItems: "center", gap: "12px" }}>
-          <span style={{ fontSize: "18px", flexShrink: 0 }}><Lightbulb size={14} strokeWidth={1.5} /></span>
-          <span style={{ fontSize: "13px", color: "#6b7280" }}>
-            <Link to="/profile" style={{ color: "#a8662b", fontWeight: "700", textDecoration: "none" }}>Complete your profile</Link>
-            {" "}to have relevant answers pre-filled automatically next time.
-          </span>
-        </div>
-      )}
-
-      {/* Progress bar */}
       {!loading && !error && questions.length > 0 && (
-        <div style={{ background: "var(--card-bg)", borderRadius: "16px", padding: "16px 24px", border: "1px solid var(--border)", marginBottom: "28px", display: "flex", alignItems: "center", gap: "16px" }}>
-          <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-            {answered} / {questions.length}
-          </span>
-          <div style={{ flex: 1, height: "8px", background: "#f3e8de", borderRadius: "99px", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${progress}%`, background: allAnswered ? "#16a34a" : "#a8662b", borderRadius: "99px", transition: "width 0.3s ease, background 0.3s ease" }} />
-          </div>
-          <span style={{ fontSize: "13px", fontWeight: "700", color: allAnswered ? "#16a34a" : "#a8662b", whiteSpace: "nowrap" }}>
-            {allAnswered ? "✓ Complete" : `${progress}%`}
-          </span>
+        <div className="app-card app-quiz-progress">
+          <p className="app-muted">{answered} of {questions.length} answered</p>
+          <progress className="app-meter" max="100" value={progress} aria-label="Quiz progress" />
         </div>
       )}
 
-      {/* Skeleton */}
-      {loading && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          {Array.from({ length: 5 }).map((_, i) => <QuestionSkeleton key={i} />)}
-        </div>
-      )}
+      {loading && <div className="app-stack">{[1, 2, 3].map(i => <div key={i} className="app-skeleton" />)}</div>}
 
-      {/* Error state */}
       {!loading && error && (
-        <div style={{ textAlign: "center", padding: "80px 40px", background: "var(--card-bg)", borderRadius: "20px", border: "1px solid var(--border)" }}>
-          <div style={{ fontSize: "64px", marginBottom: "16px" }}><Puzzle size={51} strokeWidth={1.5} /></div>
-          <h2 style={{ margin: "0 0 8px 0", fontSize: "20px", fontWeight: "700", color: "var(--text-primary)" }}>Quiz unavailable</h2>
-          <p style={{ margin: "0 0 28px 0", color: "var(--text-muted)", fontSize: "15px" }}>{error}</p>
-          <button
-            onClick={() => { hasFetched.current = false; loadQuestions(); }}
-            style={{ padding: "12px 28px", borderRadius: "10px", border: "none", background: "#a8662b", color: "white", fontWeight: "700", fontSize: "15px", cursor: "pointer" }}
-          >
-            Try Again
-          </button>
+        <div className="app-card app-empty">
+          <Puzzle size={48} strokeWidth={1.5} aria-hidden="true" />
+          <h2>Quiz unavailable</h2>
+          <p>{error}</p>
+          <button className="btn btn-primary" onClick={() => { hasFetched.current = false; loadQuestions(); }}>Try again</button>
         </div>
       )}
 
-      {/* Questions */}
       {!loading && !error && (
         <>
-          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <div className="app-stack">
             {questions.map((question, index) => {
-              const qKey        = String(question.question_id);
-              const isAnswered  = answers[qKey] !== undefined;
-              const fromProfile = prefilledKeys.has(qKey);
+              const qKey = String(question.question_id);
               return (
-                <div
-                  key={question.question_id}
-                  style={{
-                    background: "var(--card-bg)", borderRadius: "20px", padding: "24px 28px",
-                    border: isAnswered ? "2px solid #a8662b" : "1px solid #efdfd1",
-                    transition: "border 0.2s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "14px", marginBottom: "18px" }}>
-                    <span style={{ width: "28px", height: "28px", borderRadius: "50%", background: isAnswered ? "#a8662b" : "#f3e8de", color: isAnswered ? "white" : "#a8a29e", fontSize: "13px", fontWeight: "800", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.2s ease" }}>
-                      {isAnswered ? "✓" : index + 1}
-                    </span>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ margin: 0, fontWeight: "700", color: "var(--text-primary)", fontSize: "16px", lineHeight: "1.5" }}>
-                        {displayQuestion(question.question_text)}
-                      </p>
-                      {fromProfile && (
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginTop: "6px", fontSize: "11px", fontWeight: "700", color: "#8a5526", background: "var(--brand-soft)", border: "1px solid #fed7aa", borderRadius: "20px", padding: "2px 10px" }}>
-                          <UserRound size={15} className="inline-icon" /> Pre-filled from your profile
-                        </span>
-                      )}
-                    </div>
+                <fieldset key={question.question_id}>
+                  <legend>{index + 1}. {displayQuestion(question.question_text)}</legend>
+                  <div>
+                    {prefilledKeys.has(qKey) && <span className="app-muted">From your profile</span>}
+                    {(question.options || []).map(option => (
+                      <label key={option.option_id} className="app-check">
+                        <input type="radio" name={`q${qKey}`} checked={answers[qKey] === String(option.option_id)}
+                          onChange={() => handleAnswer(question.question_id, option.option_id)} />
+                        {displayOption(option.option_text)}
+                      </label>
+                    ))}
                   </div>
-
-                  <div style={{ display: "flex", flexDirection: "column", gap: "10px", paddingLeft: "42px" }}>
-                    {(question.options || []).map(option => {
-                      const selected = answers[qKey] === String(option.option_id);
-                      return (
-                        <div
-                          key={option.option_id}
-                          onClick={() => handleAnswer(question.question_id, option.option_id)}
-                          style={{ display: "flex", alignItems: "center", gap: "12px", padding: "13px 18px", borderRadius: "12px", cursor: "pointer", border: selected ? "2px solid #a8662b" : "1px solid #e2d9d0", background: selected ? "var(--brand-soft)" : "white", transition: "all 0.15s ease" }}
-                          onMouseEnter={e => { if (!selected) e.currentTarget.style.background = "#f7f3ec"; }}
-                          onMouseLeave={e => { if (!selected) e.currentTarget.style.background = "white"; }}
-                        >
-                          <div style={{ width: "18px", height: "18px", borderRadius: "50%", flexShrink: 0, border: selected ? "5px solid #a8662b" : "2px solid #d0c4b8", background: "var(--card-bg)", transition: "all 0.15s ease" }} />
-                          <span style={{ fontSize: "14px", fontWeight: selected ? "600" : "400", color: selected ? "#92400e" : "#2f241d", lineHeight: "1.4" }}>
-                            {displayOption(option.option_text)}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                </fieldset>
               );
             })}
           </div>
 
-          {/* Submit */}
-          <div style={{ marginTop: "28px" }}>
-            {!allAnswered && (
-              <p style={{ textAlign: "center", fontSize: "13px", color: "var(--text-subtle)", marginBottom: "12px" }}>
-                {questions.length - answered} question{questions.length - answered !== 1 ? "s" : ""} remaining
-              </p>
-            )}
-            <button
-              onClick={handleSubmit}
-              disabled={!allAnswered || submitting}
-              style={{ width: "100%", padding: "16px", borderRadius: "14px", border: "none", background: allAnswered ? "#a8662b" : "#e2d9d0", color: allAnswered ? "white" : "#a8a29e", fontWeight: "700", fontSize: "16px", cursor: allAnswered ? "pointer" : "default", transition: "all 0.2s ease", boxShadow: allAnswered ? "0 4px 16px rgba(168, 102, 43,0.3)" : "none" }}
-            >
-              {submitting ? "Finding your matches…" : allAnswered ? "Find My Matches →" : `Answer all questions to continue (${answered}/${questions.length})`}
-            </button>
-          </div>
+          <button className="btn btn-primary btn-lg" onClick={handleSubmit} disabled={!allAnswered || submitting}>
+            {submitting ? "Finding your matches..." : allAnswered ? "Find my matches" : `Answer all questions to continue (${answered}/${questions.length})`}
+          </button>
         </>
       )}
     </div>

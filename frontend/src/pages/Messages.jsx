@@ -7,10 +7,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { sendMessage } from "../services/messaging";
 import { useToast } from "../context/toast";
 import { useIsMobile } from "../hooks/useIsMobile";
-import { MessageCircle } from "lucide-react"
-
-// Five rotating colours assigned to shelter avatars based on their position in the sessions list.
-const AVATAR_COLORS = ["#a8662b", "#059669", "#7c3aed", "#db2777", "#0891b2"];
+import { ArrowLeft, MessageCircle } from "lucide-react"
+import "../logged-in.css"
 
 function getInitials(name = "") {
   return name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -172,139 +170,76 @@ export default function Messages() {
   };
 
   return (
-    <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 0 40px 0", display: "flex", flexDirection: "column", height: isMobile ? "calc(100vh - 160px)" : "calc(100vh - 80px)" }}>
+    <div className="app-page app-chat-page">
+      <header>
+        <h1 className="app-title">Messages</h1>
+        <p className="app-lead">Your conversations with rescue shelters.</p>
+      </header>
 
-      <div style={{ marginBottom: "20px", flexShrink: 0 }}>
-        <h1 style={{ margin: "0 0 4px 0", fontSize: "28px", fontWeight: "800", color: "var(--text-primary)" }}>Messages</h1>
-        <p style={{ margin: 0, color: "var(--text-muted)", fontSize: "15px" }}>Your conversations with rescue shelters.</p>
-      </div>
-
-      <div style={{ flex: 1, display: "flex", background: "var(--card-bg)", borderRadius: "20px", border: "1px solid var(--border)", overflow: "hidden", boxShadow: "0 4px 24px rgba(47,36,29,0.07)", minHeight: 0 }}>
-
-        {/* Sidebar */}
-        {(!isMobile || !mobileShowChat) && <div style={{ width: isMobile ? "100%" : "300px", borderRight: isMobile ? "none" : "1px solid var(--border)", display: "flex", flexDirection: "column", flexShrink: 0 }}>
-          <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--border)", background: "var(--bg-primary)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <h3 style={{ margin: 0, fontSize: "13px", fontWeight: "700", color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              Conversations {!sessionsLoading && sessions.length > 0 && `· ${sessions.length}`}
-            </h3>
-          </div>
-
-          <div style={{ flex: 1, overflowY: "auto" }}>
+      <div className={`app-card app-chat${isMobile ? " is-single" : ""}`}>
+        {(!isMobile || !mobileShowChat) && (
+          <div className="app-threads">
             {sessionsLoading ? (
-              <div style={{ padding: "40px 20px", textAlign: "center", color: "var(--text-subtle)", fontSize: "14px" }}>Loading…</div>
+              <p className="app-muted app-pad">Loading...</p>
             ) : sessions.length === 0 ? (
-              <div style={{ padding: "40px 20px", textAlign: "center" }}>
-                <p style={{ fontSize: "24px", margin: "0 0 8px" }}><MessageCircle size={19} strokeWidth={1.5} /></p>
-                <p style={{ color: "var(--text-muted)", fontSize: "14px", fontWeight: "600", margin: "0 0 6px" }}>No conversations yet</p>
-                <p style={{ color: "var(--text-subtle)", fontSize: "13px", margin: "0 0 16px" }}>Visit a shelter to start chatting</p>
-                <button onClick={() => navigate("/shelters")} style={{ padding: "8px 16px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg-primary)", color: "#a8662b", fontWeight: "600", fontSize: "13px", cursor: "pointer" }}>
-                  Browse Shelters
-                </button>
+              <div className="app-empty">
+                <h2>No conversations yet</h2>
+                <p>Visit a shelter to start chatting.</p>
+                <button className="btn btn-secondary" onClick={() => navigate("/shelters")}>Browse Shelters</button>
               </div>
             ) : (
-              sessions.map((session, idx) => {
-                const isActive    = activeShelter?.shelter_id === session.shelter_id;
-                const avatarColor = AVATAR_COLORS[idx % AVATAR_COLORS.length];
-                return (
-                  <div
-                    key={session.session_id}
-                    onClick={() => handleSelectSession(session)}
-                    style={{ padding: "15px 20px", borderBottom: "1px solid var(--border)", cursor: "pointer", background: isActive ? "var(--brand-soft)" : "var(--card-bg)", display: "flex", alignItems: "center", gap: "12px", transition: "background 0.15s" }}
-                    onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = "var(--bg-primary)"; }}
-                    onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = "var(--card-bg)"; }}
-                  >
-                    <div style={{ width: "42px", height: "42px", borderRadius: "50%", background: isActive ? avatarColor : "#f0e8e0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", fontWeight: "800", color: isActive ? "white" : "#78716c", flexShrink: 0 }}>
-                      {getInitials(session.shelter_name)}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: "0 0 2px 0", fontSize: "14px", fontWeight: "600", color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {session.shelter_name}
-                      </p>
-                      <p style={{ margin: 0, fontSize: "12px", color: "var(--text-subtle)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {session.last_message || [session.city, session.state].filter(Boolean).join(", ") || "No messages yet"}
-                      </p>
-                    </div>
-                    {session.last_message_at && (
-                      <span style={{ fontSize: "11px", color: "#c4a98e", flexShrink: 0 }}>{formatTime(session.last_message_at)}</span>
-                    )}
-                  </div>
-                );
-              })
+              sessions.map(session => (
+                <button key={session.session_id} className="app-thread"
+                  aria-current={activeShelter?.shelter_id === session.shelter_id ? "true" : undefined}
+                  onClick={() => handleSelectSession(session)}>
+                  <span className="app-avatar" aria-hidden="true">{getInitials(session.shelter_name)}</span>
+                  <span>
+                    <strong>{session.shelter_name}</strong>
+                    <small>{session.last_message || [session.city, session.state].filter(Boolean).join(", ") || "No messages yet"}</small>
+                  </span>
+                  {session.last_message_at && <small>{formatTime(session.last_message_at)}</small>}
+                </button>
+              ))
             )}
           </div>
-        </div>}
+        )}
 
-        {/* Chat panel */}
         {(!isMobile || mobileShowChat) && (!activeShelter ? (
-          <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: "12px", color: "var(--text-subtle)", background: "var(--bg-secondary)" }}>
-            <span style={{ fontSize: "48px" }}><MessageCircle size={38} strokeWidth={1.5} /></span>
-            <p style={{ margin: 0, fontSize: "16px", fontWeight: "600", color: "var(--text-muted)" }}>Select a conversation</p>
-            <p style={{ margin: 0, fontSize: "13px" }}>Or visit a shelter page to start a new one</p>
+          <div className="app-empty" style={{ alignSelf: "center" }}>
+            <MessageCircle size={40} strokeWidth={1.5} aria-hidden="true" />
+            <h2>Select a conversation</h2>
+            <p>Or visit a shelter page to start a new one.</p>
           </div>
         ) : (
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-
-            <div style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", gap: "14px", background: "var(--card-bg)", flexShrink: 0 }}>
+          <div className="app-conversation">
+            <div className="app-conversation-head">
               {isMobile && (
-                <button onClick={() => setMobileShowChat(false)} style={{ padding: "6px 10px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg-secondary)", color: "var(--text-muted)", fontSize: "16px", cursor: "pointer", flexShrink: 0 }}>
-                  ←
+                <button className="app-icon-btn" onClick={() => setMobileShowChat(false)} aria-label="Back to conversations">
+                  <ArrowLeft size={18} aria-hidden="true" />
                 </button>
               )}
-              <div style={{ width: "40px", height: "40px", borderRadius: "50%", background: AVATAR_COLORS[sessions.findIndex(s => s.shelter_id === activeShelter.shelter_id) % AVATAR_COLORS.length] || AVATAR_COLORS[0], display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", fontWeight: "800", color: "white" }}>
-                {getInitials(activeShelter.name)}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <h3 style={{ margin: "0 0 2px 0", fontSize: "16px", fontWeight: "700", color: "var(--text-primary)" }}>{activeShelter.name}</h3>
-                <p style={{ margin: 0, fontSize: "12px", color: "var(--text-subtle)" }}>
-                  {[activeShelter.city, activeShelter.state].filter(Boolean).join(", ")}
-                  {activeShelter.phone ? ` · ${activeShelter.phone}` : ""}
-                </p>
+              <span className="app-avatar" aria-hidden="true">{getInitials(activeShelter.name)}</span>
+              <div>
+                <h2 className="app-h2">{activeShelter.name}</h2>
+                <p className="app-muted">{[[activeShelter.city, activeShelter.state].filter(Boolean).join(", "), activeShelter.phone].filter(Boolean).join(", ")}</p>
               </div>
               {activeShelter.shelter_id && (
-                <button
-                  onClick={() => navigate(`/shelters/${activeShelter.shelter_id}`)}
-                  style={{ padding: "7px 14px", borderRadius: "8px", border: "1px solid var(--border)", background: "var(--bg-secondary)", color: "var(--text-muted)", fontWeight: "600", fontSize: "12px", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
-                  onMouseEnter={e => e.currentTarget.style.background = "var(--brand-soft)"}
-                  onMouseLeave={e => e.currentTarget.style.background = "var(--bg-secondary)"}
-                >
-                  View Shelter →
-                </button>
+                <button className="btn btn-secondary" onClick={() => navigate(`/shelters/${activeShelter.shelter_id}`)}>View shelter</button>
               )}
             </div>
 
-            <div style={{ flex: 1, padding: "20px 24px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "12px", background: "var(--bg-secondary)" }}>
+            <div className="app-log">
               {chatLoading ? (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1, color: "var(--text-subtle)", fontSize: "14px", gap: "10px" }}>
-                  <div style={{ width: "20px", height: "20px", border: "2px solid #e2d9d0", borderTopColor: "#a8662b", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-                  Loading conversation…
-                </div>
+                <p className="app-muted" role="status" style={{ margin: "auto" }}>Loading conversation...</p>
               ) : messages.length === 0 ? (
-                <div style={{ textAlign: "center", margin: "auto", color: "var(--text-subtle)" }}>
-                  <MessageCircle size={32} strokeWidth={1.5} style={{ marginBottom: "8px" }} />
-                  <p style={{ fontSize: "15px", fontWeight: "600", color: "var(--text-muted)", margin: "0 0 4px" }}>No messages yet</p>
-                  <p style={{ fontSize: "13px", margin: 0 }}>Send a message to start the conversation.</p>
-                </div>
+                <p className="app-muted" style={{ margin: "auto" }}>No messages yet. Send one to start the conversation.</p>
               ) : (
                 messages.map((msg, idx) => {
-                  const isUser     = String(msg.sender_id) === String(userId);
-                  const showAvatar = !isUser && (idx === 0 || String(messages[idx - 1]?.sender_id) === String(userId));
-                  const _si        = sessions.findIndex(s => s.shelter_id === activeShelter.shelter_id);
-                  const colorIdx   = (_si >= 0 ? _si : 0) % AVATAR_COLORS.length;
+                  const isUser = String(msg.sender_id) === String(userId);
                   return (
-                    <div key={msg.message_id ?? idx} style={{ display: "flex", flexDirection: "column", alignItems: isUser ? "flex-end" : "flex-start" }}>
-                      <div style={{ display: "flex", alignItems: "flex-end", gap: "8px" }}>
-                        {!isUser && (
-                          <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: showAvatar ? AVATAR_COLORS[colorIdx] : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: "800", color: "white", flexShrink: 0 }}>
-                            {showAvatar ? getInitials(activeShelter.name) : ""}
-                          </div>
-                        )}
-                        <div style={{ maxWidth: "65%", padding: "12px 16px", borderRadius: isUser ? "18px 18px 4px 18px" : "18px 18px 18px 4px", background: isUser ? "#a8662b" : "var(--card-bg)", color: isUser ? "white" : "var(--text-primary)", fontSize: "14px", lineHeight: "1.5", border: isUser ? "none" : "1px solid var(--border)", boxShadow: isUser ? "0 2px 8px rgba(168, 102, 43,0.2)" : "0 2px 6px rgba(0,0,0,0.05)", opacity: msg._optimistic ? 0.75 : 1 }}>
-                          {msg.message}
-                        </div>
-                      </div>
-                      <span style={{ fontSize: "11px", color: "#c4a98e", marginTop: "4px", marginLeft: isUser ? 0 : "36px" }}>
-                        {formatTime(msg.sent_at || msg.created_at)}
-                      </span>
+                    <div key={msg.message_id ?? idx} className={`app-msg${isUser ? " is-mine" : ""}${msg._optimistic ? " is-sending" : ""}`}>
+                      <p>{msg.message}</p>
+                      <small>{formatTime(msg.sent_at || msg.created_at)}</small>
                     </div>
                   );
                 })
@@ -312,30 +247,16 @@ export default function Messages() {
               <div ref={messagesEndRef} />
             </div>
 
-            <form onSubmit={handleSend} style={{ padding: "16px 20px", borderTop: "1px solid var(--border)", display: "flex", gap: "10px", background: "var(--card-bg)", alignItems: "center", flexShrink: 0 }}>
-              <input
-                ref={inputRef}
-                type="text"
-                value={newMessage}
-                onChange={e => setNewMessage(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Type a message… (Enter to send)"
-                disabled={chatLoading}
-                style={{ flex: 1, padding: "12px 16px", borderRadius: "12px", border: "1px solid var(--border)", fontSize: "14px", fontFamily: "var(--font-sans)", outline: "none", color: "var(--text-primary)", background: "var(--bg-secondary)" }}
-              />
-              <button
-                type="submit"
-                disabled={!newMessage.trim() || sending || chatLoading || !sessionId}
-                style={{ padding: "12px 22px", borderRadius: "12px", border: "none", background: newMessage.trim() && !sending && sessionId ? "#a8662b" : "#e2d9d0", color: newMessage.trim() && !sending && sessionId ? "white" : "#a8a29e", fontWeight: "700", fontSize: "14px", cursor: newMessage.trim() && !sending && sessionId ? "pointer" : "default", transition: "all 0.15s", whiteSpace: "nowrap" }}
-              >
-                {sending ? "…" : "Send"}
+            <form className="app-compose" onSubmit={handleSend}>
+              <input ref={inputRef} type="text" value={newMessage} onChange={e => setNewMessage(e.target.value)}
+                onKeyDown={handleKeyDown} placeholder="Type a message" aria-label="Message" disabled={chatLoading} />
+              <button type="submit" className="btn btn-primary" disabled={!newMessage.trim() || sending || chatLoading || !sessionId}>
+                {sending ? "Sending..." : "Send"}
               </button>
             </form>
           </div>
         ))}
       </div>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

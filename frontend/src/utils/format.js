@@ -15,3 +15,11 @@ export function ageGroup(years) {
   if (y <= 7) return "Adult"
   return "Senior"
 }
+
+// "3 years", "1 year" or "under 1 year"; empty when the age is not recorded.
+export function ageText(ageYears) {
+  if (ageYears === null || ageYears === undefined || ageYears === "" || Number.isNaN(Number(ageYears))) return "";
+  const age = Number(ageYears);
+  if (age < 1) return "under 1 year";
+  return `${age} ${age === 1 ? "year" : "years"}`;
+}
