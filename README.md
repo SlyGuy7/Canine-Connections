@@ -31,7 +31,7 @@ Sign-up asks for two forms of ID (Dexter's Law) and email verification. You can 
 | Member | Role |
 |---|---|
 | Steven Vernikov | Frontend and deployment |
-| Henil | Database schema and migrations |
-| Derrick | Frontend worker and authentication |
-| Abi | DB worker and data layer |
-| Mike | RabbitMQ infrastructure |
+| Henil Sangani | Database schema and migrations |
+| Derrick Yeboah | Frontend worker and authentication |
+| Abiodun Odufuye | DB worker and data layer |
+| Michael Makowski | RabbitMQ infrastructure |
