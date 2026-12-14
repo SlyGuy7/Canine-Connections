@@ -1,5 +1,4 @@
-// Primary navigation sidebar for all authenticated user pages.
-// Supports both desktop (fixed) and mobile (slide-in drawer) layouts.
+// Main navigation for signed-in users.
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { clearUserSession } from "../services/auth";
@@ -9,8 +8,6 @@ import {
   Settings, LogOut, PawPrint, Moon, Sun, Star, X,
 } from "lucide-react";
 
-// Custom hook that manages dark/light mode state.
-// Persists the preference to localStorage and applies it by toggling data-theme on <html>.
 function useDarkMode() {
   const [dark, setDark] = useState(() =>
     localStorage.getItem("canine_theme") === "dark" || document.documentElement.getAttribute("data-theme") === "dark");
@@ -20,17 +17,12 @@ function useDarkMode() {
     localStorage.setItem("canine_theme", next ? "dark" : "light");
     setDark(next);
   };
-  // Apply the theme to <html> (also restores a saved dark preference on first mount).
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   }, [dark]);
   return [dark, toggle];
 }
 
-// Props:
-//   isMobile — true when viewport < 768px; changes sidebar from fixed to off-canvas drawer
-//   open     — controls whether the drawer is visible (desktop: always open)
-//   onClose  — called when the user taps the X or a nav link to close the drawer
 export default function Sidebar({ isMobile = false, open = true, onClose }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -42,7 +34,6 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
   // re-renders on each route change, so the dot updates after visiting Messages.
   const hasUnread = localStorage.getItem("canine_unread_messages") === "true";
 
-  // Clears the session and all cached user data, then sends the user to /landing.
   const handleLogout = () => {
     clearUserSession();
     sessionStorage.clear();
@@ -85,7 +76,6 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
         overflowY: "auto",
       }}
     >
-      {/* Mobile close button */}
       {isMobile && (
         <button
           onClick={onClose}
@@ -95,7 +85,6 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
         </button>
       )}
 
-      {/* Logo */}
       <div
         onClick={() => { navigate("/"); onClose?.(); }}
         style={{
@@ -116,7 +105,6 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
         <span>Canine Connections</span>
       </div>
 
-      {/* Nav */}
       <nav style={{ display: "flex", flexDirection: "column", gap: "4px", flexGrow: 1, overflowY: "auto" }}>
         {navLinks.map(({ path, label, Icon, badge }) => {
           const isActive  = location.pathname === path;
@@ -158,9 +146,7 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
         })}
       </nav>
 
-      {/* Bottom actions */}
       <div style={{ marginTop: "auto", paddingTop: "20px", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: "4px" }}>
-        {/* Dark mode toggle */}
         <button
           onClick={toggleDark}
           style={{ width: "100%", display: "flex", alignItems: "center", gap: "12px", padding: "11px 14px", borderRadius: "12px", border: "none", background: "transparent", color: "var(--text-muted)", cursor: "pointer", transition: "all 0.15s ease", textAlign: "left" }}
@@ -171,7 +157,6 @@ export default function Sidebar({ isMobile = false, open = true, onClose }) {
           <span style={{ fontWeight: "500", fontSize: "14px" }}>{dark ? "Light Mode" : "Dark Mode"}</span>
         </button>
 
-        {/* Logout */}
         <button
           className="logout-btn"
           onClick={handleLogout}

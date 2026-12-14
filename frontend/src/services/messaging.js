@@ -14,21 +14,13 @@ const BROKER_URL =
 const MQ_LOGIN    = import.meta.env.VITE_MQ_LOGIN    || "";
 const MQ_PASSCODE = import.meta.env.VITE_MQ_PASSCODE || "";
 
-// How long to wait for a reply before giving up and returning an error.
 const REQUEST_TIMEOUT_MS = 60000;
 
-// ── Persistent singleton client ──────────────────────────────────────────────
-// A single STOMP client is shared across the entire app lifetime.
-// This avoids re-connecting on every sendMessage call and lets the broker
-// automatically reconnect if the WebSocket drops.
 
 let _client = null;
 let _connected = false;
 let _connectPromise = null; // Cached so concurrent callers share the same connect attempt.
 
-// Returns a promise that resolves to the connected STOMP client.
-// If a connection is already in progress, the existing promise is returned
-// so multiple callers don't open duplicate connections.
 function getClient() {
   if (_connectPromise) return _connectPromise;
 
@@ -100,12 +92,6 @@ function handleExpiredSession() {
 }
 
 // Publishes a message to the given queue and returns a promise that resolves with the response.
-// Flow:
-//   1. Subscribe to a unique reply queue (reply.<type>.<correlationId>).
-//   2. Publish the message with correlation-id and reply-to headers.
-//   3. The backend worker reads the message, processes it, and publishes the result to replyQueue.
-//   4. Our subscription receives it and resolves the promise.
-//   5. A 60-second timeout resolves with an error if no reply arrives.
 export async function sendMessage(type, payload) {
   // Demo mode (npm run demo) answers from in-browser sample data instead of RabbitMQ.
   // The check is a build-time constant, so normal builds don't include the demo backend.
@@ -114,7 +100,7 @@ export async function sendMessage(type, payload) {
     return demoRequest(type, payload, tokenForCurrentPage());
   }
 
-  console.log(`%c[MQ →] ${type}`, "color:#b45309;font-weight:600", redact(payload));
+  if (import.meta.env.DEV) console.log(`%c[MQ →] ${type}`, "color:#b45309;font-weight:600", redact(payload));
   const client = await getClient();
   // The session token travels with every request; the backend derives the user's identity from it.
   const body = { ...payload, _token: tokenForCurrentPage() };
@@ -128,7 +114,6 @@ export async function sendMessage(type, payload) {
     let finished = false;
     let subscription = null;
 
-    // Centralised cleanup — unsubscribes, clears the timeout, and resolves exactly once.
     function cleanup(result) {
       if (finished) return;
       finished = true;
@@ -164,7 +149,7 @@ export async function sendMessage(type, payload) {
           if (result?.success === false) {
             console.warn(`%c[MQ ←] ${type} FAILED`, "color:#b45309;font-weight:600", result?.error ?? result);
           } else {
-            console.log(`%c[MQ ←] ${type}`, "color:#16a34a;font-weight:600", result);
+            if (import.meta.env.DEV) console.log(`%c[MQ ←] ${type}`, "color:#16a34a;font-weight:600", result);
           }
           cleanup(result);
         } catch {

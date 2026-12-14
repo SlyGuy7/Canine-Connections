@@ -5,7 +5,7 @@ import SiteHeader from "./SiteHeader"
 import SiteFooter from "./SiteFooter"
 import AuthModal from "../components/AuthModal"
 import { AuthModalContext } from "./authModal"
-import "./site.css"
+import "../styles/site.css"
 
 export default function PublicLayout({ children, contained = false }) {
   const [authMode, setAuthMode] = useState(null)

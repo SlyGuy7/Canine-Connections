@@ -1,5 +1,4 @@
-// Shared page shell wrapping all authenticated user-facing pages.
-// Handles the sidebar (desktop fixed / mobile drawer), Back button, and page-enter animation.
+// Shell for signed-in pages: sidebar (or drawer on mobile) and Back button.
 import React, { useState } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import Sidebar from "./Sidebar"
@@ -23,7 +22,6 @@ export default function Layout({ children }) {
 function AppLayout({ children }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  // Only show the Back button on pages that are not top-level destinations.
   const showBack = !NO_BACK.includes(pathname)
   const isMobile = useIsMobile()
   // The mobile drawer remembers the page it was opened on, so it closes itself on navigation.

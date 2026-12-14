@@ -147,8 +147,10 @@ All frontend-to-backend communication uses **RabbitMQ STOMP over WebSocket** (`w
 Canine-Connections/
 ├── frontend/                  # React + Vite app (npm install / npm run dev)
 │   ├── src/                   # *.test.js(x) files next to the code run with Vitest
-│   │   ├── pages/             # One component per route (Landing, Dashboard, Admin*, ...)
-│   │   ├── components/        # Shared UI (Layout, Sidebar, AuthModal, guards)
+│   │   ├── pages/             # One component per route: public/, auth/, account/, admin/, info/
+│   │   ├── components/        # Shared UI (Layout, Sidebar, AuthModal; admin/ for the portal)
+│   │   ├── site/              # Public website header, footer and dog cards
+│   │   ├── styles/            # base.css, account.css, site.css
 │   │   ├── context/           # Toast + data-cache providers
 │   │   ├── hooks/
 │   │   └── services/          # messaging.js (RabbitMQ STOMP client), auth.js (session token)
@@ -159,9 +161,8 @@ Canine-Connections/
 │   ├── frontend.php           # Entry point → canine-frontend service
 │   ├── dbridge.php            # Entry point → canine-dbridge service
 │   ├── notification_worker.php
-│   ├── src/                   # App\ namespace: Workers, Services, Security (sessions, access policy), ...
+│   ├── src/                   # App\ namespace: Workers, Security, Services, Infrastructure, Config
 │   ├── tests/                 # PHPUnit
-│   ├── public/                # HTTP entry (php -S ... -t public)
 │   ├── start_backend.sh / stop_backend.sh
 │   └── .env.example
 │
@@ -175,7 +176,7 @@ Canine-Connections/
 ├── infra/                     # Server config files
 │   ├── nginx/                 # Load balancer site config
 │   ├── fail2ban/              # jail.local + canine-auth jail
-│   └── rabbitmq/              # rabbitmq.conf, setup_web_user.sh, send.py smoke test
+│   └── rabbitmq/              # rabbitmq.conf, setup_web_user.sh
 │
 ├── scripts/                   # Ops tooling
 │   ├── deploy.sh              # Zero-downtime deployment

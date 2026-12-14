@@ -1,5 +1,5 @@
 // Asks before throwing away unsaved changes. Used by Settings and My Profile.
-import "../logged-in.css"
+import "../styles/account.css"
 import { useDialog } from "../hooks/useDialog"
 
 export default function UnsavedDialog({ message, onStay, onLeave }) {

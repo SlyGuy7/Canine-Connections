@@ -2,51 +2,50 @@
 import React, { Suspense, lazy } from "react"
 import ReactDOM from "react-dom/client"
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
-import "./index.css"
-import "./site/site.css"
+import "./styles/base.css"
+import "./styles/site.css"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"
-import AdminGuard from "./components/AdminGuard.jsx"
+import AdminGuard from "./components/admin/AdminGuard.jsx"
 import Layout from "./components/Layout.jsx"
 import { ToastProvider } from "./context/ToastContext"
 import { DataCacheProvider } from "./context/DataCacheContext"
 
 // Every page is lazy-loaded so the browser only downloads the code for the page the user visits,
 // keeping the initial bundle small and the first load fast.
-const Landing         = lazy(() => import("./pages/Landing.jsx"))
-const RegisterSuccess = lazy(() => import("./pages/RegisterSuccess.jsx"))
-const VerifyEmail     = lazy(() => import("./pages/VerifyEmail.jsx"))
-const ResetPassword   = lazy(() => import("./pages/ResetPassword.jsx"))
-const Dashboard       = lazy(() => import("./pages/Dashboard.jsx"))
-const Journal         = lazy(() => import("./pages/Journal.jsx"))
-const MyDogs          = lazy(() => import("./pages/MyDogs.jsx"))
-const Messages        = lazy(() => import("./pages/Messages.jsx"))
-const Applications    = lazy(() => import("./pages/Applications.jsx"))
-const ApplicationForm = lazy(() => import("./pages/ApplicationForm.jsx"))
-const Settings        = lazy(() => import("./pages/Settings.jsx"))
-const Profile         = lazy(() => import("./pages/Profile.jsx"))
-const Quiz            = lazy(() => import("./pages/Quiz.jsx"))
-const QuizResults     = lazy(() => import("./pages/Quizresults.jsx"))
-const SavedDogs       = lazy(() => import("./pages/Saveddogs.jsx"))
-const BrowseDogs      = lazy(() => import("./pages/BrowseDogs.jsx"))
-const DogProfile      = lazy(() => import("./pages/DogProfile.jsx"))
-const Shelters        = lazy(() => import("./pages/Shelters.jsx"))
-const ShelterDetails  = lazy(() => import("./pages/ShelterDetails.jsx"))
-const Resources       = lazy(() => import("./pages/Resources.jsx"))
-const SuccessStories  = lazy(() => import("./pages/SuccessStories.jsx"))
-const AdminLogin      = lazy(() => import("./pages/AdminLogin.jsx"))
+const Landing         = lazy(() => import("./pages/public/Landing.jsx"))
+const RegisterSuccess = lazy(() => import("./pages/auth/RegisterSuccess.jsx"))
+const VerifyEmail     = lazy(() => import("./pages/auth/VerifyEmail.jsx"))
+const ResetPassword   = lazy(() => import("./pages/auth/ResetPassword.jsx"))
+const Dashboard       = lazy(() => import("./pages/account/Dashboard.jsx"))
+const Journal         = lazy(() => import("./pages/account/Journal.jsx"))
+const MyDogs          = lazy(() => import("./pages/account/MyDogs.jsx"))
+const Messages        = lazy(() => import("./pages/account/Messages.jsx"))
+const Applications    = lazy(() => import("./pages/account/Applications.jsx"))
+const ApplicationForm = lazy(() => import("./pages/account/ApplicationForm.jsx"))
+const Settings        = lazy(() => import("./pages/account/Settings.jsx"))
+const Profile         = lazy(() => import("./pages/account/Profile.jsx"))
+const Quiz            = lazy(() => import("./pages/account/Quiz.jsx"))
+const QuizResults     = lazy(() => import("./pages/account/QuizResults.jsx"))
+const SavedDogs       = lazy(() => import("./pages/account/SavedDogs.jsx"))
+const BrowseDogs      = lazy(() => import("./pages/public/BrowseDogs.jsx"))
+const DogProfile      = lazy(() => import("./pages/public/DogProfile.jsx"))
+const Shelters        = lazy(() => import("./pages/public/Shelters.jsx"))
+const ShelterDetails  = lazy(() => import("./pages/public/ShelterDetails.jsx"))
+const Resources       = lazy(() => import("./pages/public/Resources.jsx"))
+const SuccessStories  = lazy(() => import("./pages/public/SuccessStories.jsx"))
+const AdminLogin      = lazy(() => import("./pages/admin/AdminLogin.jsx"))
 const HowItWorks      = lazy(() => import("./pages/info/HowItWorks.jsx"))
 const About           = lazy(() => import("./pages/info/About.jsx"))
 const Faq             = lazy(() => import("./pages/info/Faq.jsx"))
 const Contact         = lazy(() => import("./pages/info/Contact.jsx"))
 const Privacy         = lazy(() => import("./pages/info/Legal.jsx").then(m => ({ default: m.Privacy })))
 const Terms           = lazy(() => import("./pages/info/Legal.jsx").then(m => ({ default: m.Terms })))
-const AdminDashboard  = lazy(() => import("./pages/AdminDashboard.jsx"))
-const AdminUsers      = lazy(() => import("./pages/AdminUsers.jsx"))
-const AdminApplications = lazy(() => import("./pages/AdminApplications.jsx"))
-const AdminStories    = lazy(() => import("./pages/AdminStories.jsx"))
-const AdminDogs       = lazy(() => import("./pages/AdminDogs.jsx"))
+const AdminDashboard  = lazy(() => import("./pages/admin/AdminDashboard.jsx"))
+const AdminUsers      = lazy(() => import("./pages/admin/AdminUsers.jsx"))
+const AdminApplications = lazy(() => import("./pages/admin/AdminApplications.jsx"))
+const AdminStories    = lazy(() => import("./pages/admin/AdminStories.jsx"))
+const AdminDogs       = lazy(() => import("./pages/admin/AdminDogs.jsx"))
 
-// Shown as a full-screen spinner while a lazy page chunk is being downloaded.
 function PageLoader() {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: "var(--bg-primary)" }}>
@@ -55,12 +54,6 @@ function PageLoader() {
   )
 }
 
-// Defines all URL routes for the application.
-// Routes are grouped by access level:
-//   - Public: no guard (Landing, VerifyEmail, etc.)
-//   - Protected user: wrapped in ProtectedRoute + Layout (checks localStorage for userId)
-//   - Semi-public user: wrapped in Layout only (BrowseDogs, DogProfile, Shelters)
-//   - Admin: wrapped in AdminGuard (checks for admin role in localStorage)
 const router = createBrowserRouter([
   { path: "/",               element: <Navigate to="/landing" replace /> },
   { path: "/landing",        element: <Landing /> },
@@ -100,14 +93,9 @@ const router = createBrowserRouter([
 
   { path: "/resources",       element: <Layout><Resources /></Layout> },
   { path: "/success-stories", element: <Layout><SuccessStories /></Layout> },
-  // Catch-all: any unknown URL redirects to the landing page.
   { path: "*",          element: <Navigate to="/landing" replace /> },
 ], { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" })
 
-// Mounts React into the #root div. The provider order matters:
-//   ToastProvider — must be outermost so toasts can be triggered from anywhere.
-//   DataCacheProvider — caches dogs/shelters/quiz data globally to prevent duplicate fetches.
-//   Suspense — shows PageLoader while a lazy page chunk loads.
 ReactDOM.createRoot(document.getElementById("root")).render(
   <ToastProvider>
     <DataCacheProvider>

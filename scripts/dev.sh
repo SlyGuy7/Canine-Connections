@@ -1,8 +1,8 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-[ -f "$SCRIPT_DIR/.env" ] && source "$SCRIPT_DIR/.env" || { echo "[ERROR-MSG] .env not found"; exit 1; }
+[ -f "$SCRIPT_DIR/.env" ] && source "$SCRIPT_DIR/.env" || { echo "[error] .env not found"; exit 1; }
 
 kill_tunnels() {
-    echo "[DEBUG-MSG] Clearing existing tunnels..."
+    echo "[dev] Clearing existing tunnels..."
     for port in $LOCAL_RABBITMQ_AMQP_PORT $LOCAL_RABBITMQ_UI_PORT $LOCAL_MYSQL_PORT $LOCAL_PHP_PORT $LOCAL_FRONTEND_PORT; do
         fuser -k "${port}/tcp" &>/dev/null || true
     done
@@ -19,7 +19,7 @@ ssh_cmd() { ssh $SSH_OPTS "$1@$2" "$3"; }
 
 check_ssh() {
     ssh_cmd "$1" "$2" "echo ok" &>/dev/null && return 0
-    echo "[ERROR-MSG] Cannot reach $3 at $2"
+    echo "[error] Cannot reach $3 at $2"
     return 1
 }
 
@@ -36,9 +36,9 @@ wait_for() {
     local fn=$1 label=$2 max=$3; shift 3
     for i in $(seq 1 "$max"); do
         $fn "$@" && return 0
-        echo "[DEBUG-MSG] $label not ready ($i/$max)..."; sleep 2
+        echo "[dev] $label not ready ($i/$max)..."; sleep 2
     done
-    echo "[ERROR-MSG] $label failed to start"; return 1
+    echo "[error] $label failed to start"; return 1
 }
 
 diag_node() {
@@ -134,9 +134,9 @@ resolve_rabbitmq() {
             echo "$u|$h"
             return 0
         fi
-        echo "[DEBUG-MSG] RabbitMQ node $h unreachable, trying next..."
+        echo "[dev] RabbitMQ node $h unreachable, trying next..."
     done
-    echo "[ERROR-MSG] All RabbitMQ nodes unreachable"
+    echo "[error] All RabbitMQ nodes unreachable"
     return 1
 }
 
@@ -145,12 +145,12 @@ start_rabbitmq() {
     local resolved
     resolved=$(resolve_rabbitmq) || return 1
     local R_USER="${resolved%%|*}" R_HOST="${resolved##*|}"
-    echo "[DEBUG-MSG] Using RabbitMQ node: $R_HOST"
+    echo "[dev] Using RabbitMQ node: $R_HOST"
 
     if is_active "$R_USER" "$R_HOST" "rabbitmq-server"; then
-        echo "[DEBUG-MSG] RabbitMQ already running"
+        echo "[dev] RabbitMQ already running"
     else
-        echo "[DEBUG-MSG] Starting RabbitMQ..."
+        echo "[dev] Starting RabbitMQ..."
         ssh_cmd "$R_USER" "$R_HOST" \
             "sudo systemctl enable rabbitmq-server && sudo systemctl restart rabbitmq-server"
         wait_for port_listening "RabbitMQ" 30 "$R_USER" "$R_HOST" 5672 || return 1
@@ -162,9 +162,9 @@ start_rabbitmq() {
         "${LOCAL_RABBITMQ_AMQP_PORT}:localhost:5672" \
         "${LOCAL_RABBITMQ_UI_PORT}:localhost:15672"
 
-    echo "[DEBUG-MSG] RabbitMQ ready"
-    echo "[DEBUG-MSG]   AMQP -> amqp://${R_HOST}:${LOCAL_RABBITMQ_AMQP_PORT}"
-    echo "[DEBUG-MSG]   UI   -> http://${R_HOST}:${LOCAL_RABBITMQ_UI_PORT}/"
+    echo "[dev] RabbitMQ ready"
+    echo "[dev]   AMQP -> amqp://${R_HOST}:${LOCAL_RABBITMQ_AMQP_PORT}"
+    echo "[dev]   UI   -> http://${R_HOST}:${LOCAL_RABBITMQ_UI_PORT}/"
 }
 
 resolve_mysql() {
@@ -180,9 +180,9 @@ resolve_mysql() {
             echo "$u|$h"
             return 0
         fi
-        echo "[DEBUG-MSG] MySQL node $h unreachable, trying next..."
+        echo "[dev] MySQL node $h unreachable, trying next..."
     done
-    echo "[ERROR-MSG] All MySQL nodes unreachable"
+    echo "[error] All MySQL nodes unreachable"
     return 1
 }
 
@@ -191,19 +191,19 @@ start_mysql() {
     local resolved
     resolved=$(resolve_mysql) || return 1
     local M_USER="${resolved%%|*}" M_HOST="${resolved##*|}"
-    echo "[DEBUG-MSG] Using MySQL node: $M_HOST"
+    echo "[dev] Using MySQL node: $M_HOST"
 
     if is_active "$M_USER" "$M_HOST" "mysql"; then
-        echo "[DEBUG-MSG] MySQL already running"
+        echo "[dev] MySQL already running"
     else
-        echo "[DEBUG-MSG] Starting MySQL..."
+        echo "[dev] Starting MySQL..."
         ssh_cmd "$M_USER" "$M_HOST" \
             "sudo systemctl enable mysql && sudo systemctl restart mysql"
         wait_for is_active "MySQL" 10 "$M_USER" "$M_HOST" "mysql" || return 1
     fi
 
     tunnel "$M_USER" "$M_HOST" "${LOCAL_MYSQL_PORT}:localhost:3306"
-    echo "[DEBUG-MSG] MySQL ready -> ${M_HOST}:${LOCAL_MYSQL_PORT}"
+    echo "[dev] MySQL ready -> ${M_HOST}:${LOCAL_MYSQL_PORT}"
 }
 
 start_php() {
@@ -211,27 +211,27 @@ start_php() {
     check_ssh "$PHP_USER" "$PHP_HOST" "PHP" || return 1
 
     dir_exists "$PHP_USER" "$PHP_HOST" "$PHP_DIR" || {
-        echo "[ERROR-MSG] PHP_DIR not found on remote: $PHP_DIR"; return 1
+        echo "[error] PHP_DIR not found on remote: $PHP_DIR"; return 1
     }
 
     if port_listening "$PHP_USER" "$PHP_HOST" "$PHP_PORT"; then
-        echo "[DEBUG-MSG] PHP already running"
+        echo "[dev] PHP already running"
     else
         ssh_cmd "$PHP_USER" "$PHP_HOST" "fuser -k ${PHP_PORT}/tcp &>/dev/null || true"
-        echo "[DEBUG-MSG] Running composer install..."
+        echo "[dev] Running composer install..."
         ssh_cmd "$PHP_USER" "$PHP_HOST" \
             "cd '$PHP_DIR' && composer install --no-interaction --prefer-dist --optimize-autoloader -q 2>&1 | tail -1; setsid bash -lc 'php -S 0.0.0.0:${PHP_PORT} -t public' > /tmp/php.log 2>&1 < /dev/null &"
-        echo "[DEBUG-MSG] Starting PHP server..."
+        echo "[dev] Starting PHP server..."
         sleep 2
         wait_for port_listening "PHP" 20 "$PHP_USER" "$PHP_HOST" "$PHP_PORT" || {
-            echo "[ERROR-MSG] PHP failed. Log:"
+            echo "[error] PHP failed. Log:"
             ssh_cmd "$PHP_USER" "$PHP_HOST" "tail -n 20 /tmp/php.log" || true
             return 1
         }
     fi
 
     tunnel "$PHP_USER" "$PHP_HOST" "127.0.0.1:${LOCAL_PHP_PORT}:localhost:${PHP_PORT}"
-    echo "[DEBUG-MSG] PHP ready -> http://${PHP_HOST}:${LOCAL_PHP_PORT}/"
+    echo "[dev] PHP ready -> http://${PHP_HOST}:${LOCAL_PHP_PORT}/"
 }
 
 start_frontend() {
@@ -239,70 +239,70 @@ start_frontend() {
     check_ssh "$FRONTEND_USER" "$FRONTEND_HOST" "Frontend" || return 1
 
     dir_exists "$FRONTEND_USER" "$FRONTEND_HOST" "$FRONTEND_DIR" || {
-        echo "[ERROR-MSG] FRONTEND_DIR not found on remote: $FRONTEND_DIR"; return 1
+        echo "[error] FRONTEND_DIR not found on remote: $FRONTEND_DIR"; return 1
     }
 
     if port_listening "$FRONTEND_USER" "$FRONTEND_HOST" "$FRONTEND_PORT"; then
-        echo "[DEBUG-MSG] Frontend already running"
+        echo "[dev] Frontend already running"
     else
         ssh_cmd "$FRONTEND_USER" "$FRONTEND_HOST" "fuser -k ${FRONTEND_PORT}/tcp &>/dev/null || true"
-        echo "[DEBUG-MSG] Running npm install + starting frontend..."
+        echo "[dev] Running npm install + starting frontend..."
         ssh_cmd "$FRONTEND_USER" "$FRONTEND_HOST" \
             "export NVM_DIR=\"\$HOME/.nvm\"; [ -s \"\$NVM_DIR/nvm.sh\" ] && . \"\$NVM_DIR/nvm.sh\"; nvm use 24 &>/dev/null || true; cd '$FRONTEND_DIR' && npm install --silent 2>&1 | tail -1; setsid bash -lc 'npm run dev -- --host 0.0.0.0 --port ${FRONTEND_PORT}' > /tmp/vite.log 2>&1 < /dev/null &"
         sleep 3
         wait_for port_listening "Frontend" 20 "$FRONTEND_USER" "$FRONTEND_HOST" "$FRONTEND_PORT" || {
-            echo "[ERROR-MSG] Frontend failed. Log:"
+            echo "[error] Frontend failed. Log:"
             ssh_cmd "$FRONTEND_USER" "$FRONTEND_HOST" "tail -n 20 /tmp/vite.log" || true
             return 1
         }
     fi
 
     tunnel "$FRONTEND_USER" "$FRONTEND_HOST" "${LOCAL_FRONTEND_PORT}:localhost:${FRONTEND_PORT}"
-    echo "[DEBUG-MSG] Frontend ready -> http://${FRONTEND_HOST}:${LOCAL_FRONTEND_PORT}/"
+    echo "[dev] Frontend ready -> http://${FRONTEND_HOST}:${LOCAL_FRONTEND_PORT}/"
 }
 
 stop_rabbitmq() {
     echo "[STOPPING - - - ] **** RabbitMQ ****"
     check_ssh "$RABBITMQ_USER" "$RABBITMQ_HOST" "RabbitMQ" || return 1
-    echo "[DEBUG-MSG] Stopping rabbitmq-server..."
+    echo "[dev] Stopping rabbitmq-server..."
     ssh_cmd "$RABBITMQ_USER" "$RABBITMQ_HOST" "sudo systemctl stop rabbitmq-server" || true
     fuser -k "${LOCAL_RABBITMQ_AMQP_PORT}/tcp" &>/dev/null || true
     fuser -k "${LOCAL_RABBITMQ_UI_PORT}/tcp" &>/dev/null || true
-    echo "[DEBUG-MSG] RabbitMQ stopped"
+    echo "[dev] RabbitMQ stopped"
 }
 
 stop_mysql() {
     echo "[STOPPING - - - ] **** MySQL ****"
     check_ssh "$MYSQL_USER" "$MYSQL_HOST" "MySQL" || return 1
-    echo "[DEBUG-MSG] Stopping mysql..."
+    echo "[dev] Stopping mysql..."
     ssh_cmd "$MYSQL_USER" "$MYSQL_HOST" "sudo systemctl stop mysql" || true
     fuser -k "${LOCAL_MYSQL_PORT}/tcp" &>/dev/null || true
-    echo "[DEBUG-MSG] MySQL stopped"
+    echo "[dev] MySQL stopped"
 }
 
 stop_php() {
     echo "[STOPPING - - - ] **** PHP Backend ****"
     check_ssh "$PHP_USER" "$PHP_HOST" "PHP" || return 1
-    echo "[DEBUG-MSG] Killing PHP server on port ${PHP_PORT}..."
+    echo "[dev] Killing PHP server on port ${PHP_PORT}..."
     ssh_cmd "$PHP_USER" "$PHP_HOST" "fuser -k ${PHP_PORT}/tcp &>/dev/null || true"
     fuser -k "${LOCAL_PHP_PORT}/tcp" &>/dev/null || true
-    echo "[DEBUG-MSG] PHP stopped"
+    echo "[dev] PHP stopped"
 }
 
 stop_frontend() {
     echo "[STOPPING - - - ] **** Frontend ****"
     check_ssh "$FRONTEND_USER" "$FRONTEND_HOST" "Frontend" || return 1
-    echo "[DEBUG-MSG] Killing frontend on port ${FRONTEND_PORT}..."
+    echo "[dev] Killing frontend on port ${FRONTEND_PORT}..."
     ssh_cmd "$FRONTEND_USER" "$FRONTEND_HOST" "fuser -k ${FRONTEND_PORT}/tcp &>/dev/null || true"
     fuser -k "${LOCAL_FRONTEND_PORT}/tcp" &>/dev/null || true
-    echo "[DEBUG-MSG] Frontend stopped"
+    echo "[dev] Frontend stopped"
 }
 
 stop_all() {
     echo "[STOPPING - - - ] **** All Services ****"
     stop_rabbitmq & stop_mysql & stop_php & stop_frontend &
     wait
-    echo "[DEBUG-MSG] All services stopped"
+    echo "[dev] All services stopped"
 }
 
 deploy() {
@@ -406,13 +406,13 @@ start_all() {
     start_frontend &
     wait
     echo ""
-    echo "[DEBUG-MSG] ########################################################"
-    echo "[DEBUG-MSG] All services started."
-    echo "[DEBUG-MSG] RabbitMQ UI -> http://${RABBITMQ_HOST}:${LOCAL_RABBITMQ_UI_PORT}/"
-    echo "[DEBUG-MSG] PHP API     -> http://${PHP_HOST}:${LOCAL_PHP_PORT}/"
-    echo "[DEBUG-MSG] Frontend    -> http://${FRONTEND_HOST}:${LOCAL_FRONTEND_PORT}/"
-    echo "[DEBUG-MSG] Use './dev.sh stop' to shut everything down."
-    echo "[DEBUG-MSG] ########################################################"
+    echo "[dev] ########################################################"
+    echo "[dev] All services started."
+    echo "[dev] RabbitMQ UI -> http://${RABBITMQ_HOST}:${LOCAL_RABBITMQ_UI_PORT}/"
+    echo "[dev] PHP API     -> http://${PHP_HOST}:${LOCAL_PHP_PORT}/"
+    echo "[dev] Frontend    -> http://${FRONTEND_HOST}:${LOCAL_FRONTEND_PORT}/"
+    echo "[dev] Use './dev.sh stop' to shut everything down."
+    echo "[dev] ########################################################"
 }
 
 case "${1:-start}" in

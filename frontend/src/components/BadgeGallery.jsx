@@ -1,8 +1,7 @@
-// Achievement badge gallery shown on the user's Dashboard and Profile pages.
-// Reads localStorage to determine which of the 12 badges have been earned.
+// Achievement badges, earned from activity recorded in localStorage.
 import React, { useState } from "react";
 import { Award, Flame, Heart, IdCard, Library, Map as MapIcon, MessageCircle, NotebookPen, PenLine, Puzzle, Send, Star } from "lucide-react";
-import "../logged-in.css";
+import "../styles/account.css";
 import { useDialog } from "../hooks/useDialog";
 
 // Works out which badges are earned from localStorage.
@@ -18,7 +17,6 @@ function computeEarnedBadges() {
   const messages = JSON.parse(localStorage.getItem("messages") || "[]");
   const viewedShelters = JSON.parse(localStorage.getItem("viewedShelters") || "[]");
 
-  // Each push corresponds to one of the 12 badge definitions in badgeSystem below.
   if (userEmail) earned.push("member");
   if (quizDone) earned.push("matching");
   if (saved.length >= 1) earned.push("seeker");
@@ -36,9 +34,7 @@ function computeEarnedBadges() {
 }
 
 export default function BadgeGallery() {
-  // Array of badge IDs the current user has unlocked (e.g. ["member", "seeker"]).
   const [unlockedBadges] = useState(computeEarnedBadges);
-  // The badge the user clicked — drives the detail dialog.
   const [selectedBadge, setSelectedBadge] = useState(null);
   const dialogRef = useDialog(Boolean(selectedBadge), () => setSelectedBadge(null));
 

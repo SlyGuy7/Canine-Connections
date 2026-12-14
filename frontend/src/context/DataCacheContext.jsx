@@ -48,7 +48,6 @@ async function fetchDogs() {
   const result = await sendMessage("request.dogs.list", { limit: 500, offset: 0 })
   if (!result?.success || !Array.isArray(result.dogs)) return null
   return result.dogs.map((dog) => {
-    // Split the comma-separated photo URLs into an array and take the first as the primary image.
     const photoList = dog.photos ? dog.photos.split(",").map(p => p.trim()).filter(Boolean) : []
     return { ...dog, photoList, image: photoList[0] ?? null }
   })
