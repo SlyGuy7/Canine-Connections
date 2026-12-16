@@ -204,6 +204,8 @@ const handlers = {
   "request.resources.list": () => ok({ resources: RESOURCES }),
   "request.stories.list": ({ limit = 10 }) => ok({ stories: state.stories.filter(s => s.status === "approved" || isAdminPath()).slice(0, limit) }),
   "request.stories.approve": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "approved"; return ok(); },
+  "request.stories.remove": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "rejected"; return ok(); },
+  "request.stories.restore": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "approved"; return ok(); },
 
   "request.chat.sessions": () => ok({ sessions: state.chats.map(c => {
     const shelter = SHELTERS.find(s => s.shelter_id === c.shelter_id);

@@ -85,6 +85,8 @@ final class FrontendWorker
         $this->on('request.stories.list',            'handleStoriesList');
         $this->on('request.stories.submit',          'handleStoriesSubmit');
         $this->on('request.stories.approve',         'handleStoriesApprove');
+        $this->on('request.stories.remove',          'handleStoriesRemove');
+        $this->on('request.stories.restore',         'handleStoriesRestore');
         $this->on('request.badges.list',             'handleBadgesList');
         $this->on('request.badges.mine',             'handleBadgesMine');
         // Messaging, meet & greets, notifications, saved dogs
@@ -736,6 +738,26 @@ final class FrontendWorker
             return;
         }
         $this->relay($msg, $corrId, 'bridge.stories.approve', ['story_id' => $data['story_id'], 'approved_by' => $data['approved_by']], 'response.stories.approve', 'Could not approve story');
+    }
+
+    // Takes a story off the site (admin only).
+    public function handleStoriesRemove(array $data, $msg, ?string $corrId): void
+    {
+        if (empty($data['story_id'])) {
+            $this->reject($msg, $corrId, 'response.stories.remove', 'story_id is required');
+            return;
+        }
+        $this->relay($msg, $corrId, 'bridge.stories.remove', ['story_id' => $data['story_id']], 'response.stories.remove', 'Could not remove story');
+    }
+
+    // Puts a removed story back on the site (admin only).
+    public function handleStoriesRestore(array $data, $msg, ?string $corrId): void
+    {
+        if (empty($data['story_id'])) {
+            $this->reject($msg, $corrId, 'response.stories.restore', 'story_id is required');
+            return;
+        }
+        $this->relay($msg, $corrId, 'bridge.stories.restore', ['story_id' => $data['story_id']], 'response.stories.restore', 'Could not restore story');
     }
 
     public function handleBadgesList(array $data, $msg, ?string $corrId): void

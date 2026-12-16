@@ -6,26 +6,34 @@ import { Globe, House, List, Mail, Map, MapPin, Navigation, PawPrint, Phone, Tri
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
+import markerIcon from "leaflet/dist/images/marker-icon.png"
+import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png"
+import markerShadow from "leaflet/dist/images/marker-shadow.png"
+import orangeIcon from "../../assets/map/marker-icon-orange.png"
+import orangeIcon2x from "../../assets/map/marker-icon-2x-orange.png"
+import blueIcon from "../../assets/map/marker-icon-blue.png"
+import blueIcon2x from "../../assets/map/marker-icon-2x-blue.png"
 
-// Remove Leaflet's default icon URL resolver so our explicit CDN URLs take effect.
+// Marker images are bundled with the site (Leaflet's own, and the coloured ones from
+// pointhi/leaflet-color-markers, BSD-2-Clause: see src/assets/map), not loaded from a CDN.
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl:       "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl:     "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconRetinaUrl: markerIcon2x,
+  iconUrl:       markerIcon,
+  shadowUrl:     markerShadow,
 })
 
 const ORANGE_ICON = new L.Icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-orange.png",
-  iconRetinaUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-orange.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconUrl: orangeIcon,
+  iconRetinaUrl: orangeIcon2x,
+  shadowUrl: markerShadow,
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34],
 })
 
 const BLUE_ICON = new L.Icon({
-  iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-blue.png",
-  iconRetinaUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconUrl: blueIcon,
+  iconRetinaUrl: blueIcon2x,
+  shadowUrl: markerShadow,
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34],
 })
 

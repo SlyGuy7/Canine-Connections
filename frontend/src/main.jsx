@@ -2,6 +2,10 @@
 import React, { Suspense, lazy } from "react"
 import ReactDOM from "react-dom/client"
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
+// Fonts are bundled with the site instead of loaded from Google Fonts.
+import "@fontsource-variable/fraunces/opsz.css"
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css"
+import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css"
 import "./styles/base.css"
 import "./styles/site.css"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"

@@ -37,6 +37,8 @@ final class AccessPolicy
         'request.application.reject'  => 'reviewed_by',
         'request.adoptions.finalize'  => 'finalized_by',
         'request.stories.approve'     => 'approved_by',
+        'request.stories.remove'      => null,
+        'request.stories.restore'     => null,
         'request.api.dog.upsert'      => null,
         'request.api.key.get'         => null,
         'request.api.key.regenerate'  => null,

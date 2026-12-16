@@ -63,6 +63,8 @@ final class QueryHandlerTest extends DatabaseTestCase
             ['db.notifications.read', ['user_id' => $user]],
             ['db.stories.list', ['include_pending' => true]],
             ['db.stories.approve', ['story_id' => $story, 'approved_by' => $admin]],
+            ['db.stories.remove', ['story_id' => $story]],
+            ['db.stories.restore', ['story_id' => $story]],
             ['db.badges.list', []],
             ['db.badges.mine', ['user_id' => $user]],
             ['db.chat.sessions', ['user_id' => $user]],
@@ -94,6 +96,18 @@ final class QueryHandlerTest extends DatabaseTestCase
             $covered[] = $queue;
         }
         $this->assertSame([], array_values(array_diff(QueryHandler::queues(), $covered)), 'Queues missing from this test');
+    }
+
+    public function testRemovedStoriesAreHiddenUntilRestored(): void
+    {
+        $story = $this->ok('db.stories.submit', ['user_id' => $this->user('author@example.com'), 'title' => 'Home', 'story' => 'Happy'])['story_id'];
+        $this->ok('db.stories.approve', ['story_id' => $story]);
+
+        $this->ok('db.stories.remove', ['story_id' => $story]);
+        $this->assertSame([], $this->ok('db.stories.list', [])['stories']);
+
+        $this->ok('db.stories.restore', ['story_id' => $story]);
+        $this->assertCount(1, $this->ok('db.stories.list', [])['stories']);
     }
 
     public function testApplicationKeepsHouseholdAnswers(): void

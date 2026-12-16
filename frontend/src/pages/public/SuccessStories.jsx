@@ -2,6 +2,12 @@
 import React from "react"
 import { useNavigate } from "react-router-dom"
 import { Heart, MapPin, PawPrint } from "lucide-react"
+import story1587300003388 from "../../assets/photos/story-1587300003388.jpg"
+import story1544568100 from "../../assets/photos/story-1544568100.jpg"
+import story1602979677071 from "../../assets/photos/story-1602979677071.jpg"
+import story1518717758536 from "../../assets/photos/story-1518717758536.jpg"
+import story1561037404 from "../../assets/photos/story-1561037404.jpg"
+import story1583511655857 from "../../assets/photos/story-1583511655857.jpg"
 
 const STORIES = [
   {
@@ -10,7 +16,7 @@ const STORIES = [
     adopter: "The Martins",
     location: "Montclair, NJ",
     date: "March 2025",
-    photo: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80",
+    photo: story1587300003388,
     quote: "Biscuit changed our family forever. He was shy at first, but within a week he was running laps around the backyard with the kids.",
     breed: "Golden Retriever Mix",
   },
@@ -20,7 +26,7 @@ const STORIES = [
     adopter: "Sarah & Luke",
     location: "Brooklyn, NY",
     date: "January 2025",
-    photo: "https://images.unsplash.com/photo-1544568100-847a948585b9?w=600&q=80",
+    photo: story1544568100,
     quote: "We found Pepper through Canine Connections and the whole process was so smooth. She's our adventure partner now.",
     breed: "Border Collie",
   },
@@ -30,7 +36,7 @@ const STORIES = [
     adopter: "The Nguyens",
     location: "Philadelphia, PA",
     date: "December 2024",
-    photo: "https://images.unsplash.com/photo-1602979677071-1781b7f40023?w=600&q=80",
+    photo: story1602979677071,
     quote: "Mango had been in the shelter for 8 months. We couldn't imagine leaving without him. Best decision we ever made.",
     breed: "Labrador Mix",
   },
@@ -40,7 +46,7 @@ const STORIES = [
     adopter: "James T.",
     location: "Hoboken, NJ",
     date: "February 2025",
-    photo: "https://images.unsplash.com/photo-1518717758536-85ae29035b6d?w=600&q=80",
+    photo: story1518717758536,
     quote: "I was nervous adopting my first dog as a single person. The shelter and platform made it so easy. Luna is my best friend.",
     breed: "Australian Shepherd Mix",
   },
@@ -50,7 +56,7 @@ const STORIES = [
     adopter: "The Robinsons",
     location: "Princeton, NJ",
     date: "April 2025",
-    photo: "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=600&q=80",
+    photo: story1561037404,
     quote: "Duke came from a tough background but you'd never know it. He's the gentlest giant with our two-year-old.",
     breed: "Great Dane Mix",
   },
@@ -60,7 +66,7 @@ const STORIES = [
     adopter: "Emily & Priya",
     location: "Kingston, NY",
     date: "November 2024",
-    photo: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600&q=80",
+    photo: story1583511655857,
     quote: "Coco was listed for 3 months before we found her. She deserved every bit of love we could give. She gives it back tenfold.",
     breed: "Cockapoo",
   },

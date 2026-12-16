@@ -54,6 +54,8 @@ final class QueryHandler
         'db.stories.list'             => 'storiesList',
         'db.stories.submit'           => 'storiesSubmit',
         'db.stories.approve'          => 'storiesApprove',
+        'db.stories.remove'           => 'storiesRemove',
+        'db.stories.restore'          => 'storiesRestore',
         'db.badges.list'              => 'badgesList',
         'db.badges.mine'              => 'badgesMine',
         'db.chat.start'               => 'chatStart',
@@ -573,6 +575,21 @@ final class QueryHandler
             "UPDATE success_stories SET status = 'approved', approved_by = ? WHERE story_id = ?",
             [isset($d['approved_by']) ? (int)$d['approved_by'] : null, (int)$d['story_id']]
         );
+        return ['success' => true];
+    }
+
+    // Takes a story off the site, using the existing 'rejected' status (hidden from the public).
+    private function storiesRemove(array $d): array
+    {
+        if (!isset($d['story_id'])) return $this->fail('Missing story_id');
+        $this->exec("UPDATE success_stories SET status = 'rejected' WHERE story_id = ?", [(int)$d['story_id']]);
+        return ['success' => true];
+    }
+
+    private function storiesRestore(array $d): array
+    {
+        if (!isset($d['story_id'])) return $this->fail('Missing story_id');
+        $this->exec("UPDATE success_stories SET status = 'approved' WHERE story_id = ? AND status = 'rejected'", [(int)$d['story_id']]);
         return ['success' => true];
     }
 

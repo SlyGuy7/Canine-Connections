@@ -1,4 +1,11 @@
 // Copy shared by the landing page and the info pages.
+import hero640 from "../assets/photos/hero-640.jpg"
+import hero960 from "../assets/photos/hero-960.jpg"
+import hero1400 from "../assets/photos/hero-1400.jpg"
+import quiz640 from "../assets/photos/quiz-640.jpg"
+import quiz960 from "../assets/photos/quiz-960.jpg"
+import quiz1400 from "../assets/photos/quiz-1400.jpg"
+import about1200 from "../assets/photos/about-1200.jpg"
 
 export const STEPS = [
   { title: "Find a dog", text: "Search dogs from every partner shelter at once and filter by size, age and what they're good with." },
@@ -50,9 +57,16 @@ export const TEAM = [
   { name: "Mike", role: "Messaging infrastructure" },
 ]
 
-// Hero and section photography (Unsplash).
+// Hero and section photography (Unsplash licence), hosted with the site so that visitors'
+// browsers never contact a third-party image server.
 export const PHOTOS = {
-  hero: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1200&q=80",
-  quiz: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=1200&q=80",
-  about: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=1200&q=80",
+  hero: hero1400,
+  quiz: quiz1400,
+  about: about1200,
+}
+
+// Several widths so the browser can download a smaller file on phones.
+export const PHOTO_SRCSET = {
+  hero: `${hero640} 640w, ${hero960} 960w, ${hero1400} 1400w`,
+  quiz: `${quiz640} 640w, ${quiz960} 960w, ${quiz1400} 1400w`,
 }
