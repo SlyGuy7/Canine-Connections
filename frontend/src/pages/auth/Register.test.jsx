@@ -11,6 +11,7 @@ const renderForm = () => render(<MemoryRouter><Register /></MemoryRouter>);
 
 describe("Register", () => {
   it("asks for two ID files on the real site", () => {
+    vi.stubEnv("VITE_DEMO", "false");
     const { container } = renderForm();
     expect(container.querySelectorAll('input[type="file"]')).toHaveLength(2);
   });

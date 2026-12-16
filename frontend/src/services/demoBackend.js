@@ -185,7 +185,8 @@ const handlers = {
 
   "request.application.submit": ({ dog_id, ...answers }) => {
     const dog = DOGS.find(d => d.dog_id === Number(dog_id));
-    state.applications.unshift({ ...answers, application_id: ++seq, user_id: 1, dog_id: Number(dog_id), dog_name: dog?.name, status: "pending", submitted_at: now(), full_name: "Demo Adopter", email: "demo@canineconnections.org", first_name: "Demo", last_name: "Adopter" });
+    // Typed answers win over the demo identity; the fields the server owns win over both.
+    state.applications.unshift({ full_name: "Demo Adopter", email: "demo@canineconnections.org", first_name: "Demo", last_name: "Adopter", ...answers, application_id: ++seq, user_id: 1, dog_id: Number(dog_id), dog_name: dog?.name, status: "pending", submitted_at: now() });
     return ok({ application_id: seq });
   },
   "request.application.list": ({ user_id }) => ok({ applications: user_id ? state.applications.filter(a => a.user_id === 1) : state.applications }),
