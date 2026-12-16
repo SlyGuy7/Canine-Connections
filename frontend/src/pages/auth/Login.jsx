@@ -50,7 +50,10 @@ export default function Login({ switchToForgot }) {
     setLoading(true);
     try {
       let clientIp = "unknown";
-      try { clientIp = await fetch("/client-ip").then(r => r.text()); } catch { /* the backend handles "unknown" */ }
+      // The demo has no server to ask, so it skips the lookup.
+      if (import.meta.env.VITE_DEMO !== "true") {
+        try { clientIp = await fetch("/client-ip").then(r => r.text()); } catch { /* the backend handles "unknown" */ }
+      }
       const result = await sendMessage("request.auth.login", {
         email,
         password,
