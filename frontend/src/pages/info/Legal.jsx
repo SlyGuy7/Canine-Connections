@@ -9,9 +9,9 @@ const UPDATED = "December 2026"
 const CONTACT_EMAIL = "hello@canineconnections.org"
 
 // The designated DMCA agent, exactly as registered with the U.S. Copyright Office
-// (https://dmca.copyright.gov). Fill in name, address and phone once the agent is registered.
+// (https://dmca.copyright.gov). Fill in address and phone once the agent is registered.
 const DMCA_AGENT = {
-  name: "",
+  name: "Copyright Agent",
   address: "",
   phone: "",
   email: CONTACT_EMAIL,
