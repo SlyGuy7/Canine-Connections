@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { sendMessage } from "../../services/messaging";
-import { MINIMUM_AGE, ageFrom, blockSignup, isSignupBlocked } from "../../utils/age";
 
 export default function Register() {
   const [firstName, setFirstName] = useState("");
@@ -12,8 +11,6 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
-  const [ageBlocked, setAgeBlocked] = useState(isSignupBlocked);
   const [strength, setStrength] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   
@@ -81,23 +78,8 @@ export default function Register() {
     e.preventDefault();
     setError("");
 
-    if (ageBlocked) return;
-
-    if (!firstName || !lastName || !phone || !address || !email || !password || !confirm || !dateOfBirth) {
+    if (!firstName || !lastName || !phone || !address || !email || !password || !confirm) {
       setError("Please fill in all fields");
-      return;
-    }
-
-    // COPPA: the site is not for children under 13. The visitor is not told the cut-off,
-    // and the refusal is remembered so a different date can't be tried straight away.
-    const age = ageFrom(dateOfBirth);
-    if (age === null) {
-      setError("Please enter a valid date of birth");
-      return;
-    }
-    if (age < MINIMUM_AGE) {
-      blockSignup();
-      setAgeBlocked(true);
       return;
     }
 
@@ -129,7 +111,6 @@ export default function Register() {
         email,
         password,
         confirm,
-        date_of_birth: dateOfBirth,
         app_url: window.location.origin,
         id_one_b64: idOneB64,
         id_one_name: idOne?.name,
@@ -167,15 +148,6 @@ export default function Register() {
     if (strength === 3) return "Good";
     return "Strong";
   };
-
-  if (ageBlocked) {
-    return (
-      <div style={styles.form} role="status">
-        <p style={styles.error}>Sorry, we can't create an account for you.</p>
-        <p style={styles.identityText}>Canine Connections is not intended for children under 13.</p>
-      </div>
-    );
-  }
 
   return (
     <form onSubmit={onSubmit} style={styles.form}>
@@ -289,18 +261,6 @@ export default function Register() {
             autoComplete="new-password"
           />
         </div>
-      </div>
-
-      <div>
-        <label htmlFor="register-dob" style={styles.label}>Date of Birth</label>
-        <input
-          id="register-dob"
-          style={styles.input}
-          type="date"
-          value={dateOfBirth}
-          onChange={(e) => setDateOfBirth(e.target.value)}
-          autoComplete="bday"
-        />
       </div>
 
       {isDemo ? (

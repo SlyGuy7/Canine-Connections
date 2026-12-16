@@ -1,7 +1,6 @@
 import React, { useState } from "react"
 import { Link } from "react-router-dom"
 import { Dog, Heart } from "lucide-react"
-import { mediaUrl } from "../services/externalMedia"
 
 // "2 yrs", "1 yr", "Under 1 yr"
 function ageLabel(years) {
@@ -38,9 +37,9 @@ function decisionFacts(dog) {
 }
 
 function dogPhoto(dog) {
-  if (dog.image) return mediaUrl(dog.image)
-  if (Array.isArray(dog.photoList) && dog.photoList.length) return mediaUrl(dog.photoList[0])
-  return typeof dog.photos === "string" ? mediaUrl(dog.photos.split(",")[0].trim()) : null
+  if (dog.image) return dog.image
+  if (Array.isArray(dog.photoList) && dog.photoList.length) return dog.photoList[0]
+  return typeof dog.photos === "string" ? dog.photos.split(",")[0].trim() || null : null
 }
 
 // The card is a plain block; the dog's name is the link, stretched over the whole card,

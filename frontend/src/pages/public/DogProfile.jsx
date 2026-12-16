@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useRef, useEffectEvent } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { sendMessage } from "../../services/messaging";
-import { mediaUrl } from "../../services/externalMedia";
 import { useToast } from "../../context/toast";
 import { Check, ChevronLeft, ChevronRight, Dog, Heart, Mail, MapPin, Phone, Share2, X } from "lucide-react";
 import { hasUserSession } from "../../services/auth";
@@ -100,9 +99,9 @@ export default function DogProfile() {
     );
   }
 
-  const photos = (Array.isArray(dog.photos)
-    ? dog.photos.map(p => p.photo_url)
-    : dog.photos ? dog.photos.split(",").map(p => p.trim()) : []).map(mediaUrl).filter(Boolean);
+  const photos = Array.isArray(dog.photos)
+    ? dog.photos.map(p => p.photo_url).filter(Boolean)
+    : dog.photos ? dog.photos.split(",").map(p => p.trim()).filter(Boolean) : [];
   const currentPhoto = photos[activePhoto] || null;
   const saved = savedIds.has(dog.dog_id);
 

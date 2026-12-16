@@ -1,6 +1,4 @@
-// Shelter directory as a grid or map. Shelters without stored coordinates are geocoded with
-// Nominatim and cached. The map tiles and Nominatim are OpenStreetMap servers, so the map is
-// click-to-load: nothing is requested from them until the visitor allows it (GDPR).
+// Shelter directory as a grid or map. Addresses are geocoded with Nominatim and cached.
 import React, { useState, useEffect, useEffectEvent } from "react"
 import { useNavigate } from "react-router-dom"
 import { useDataCache } from "../../context/dataCache"
@@ -15,8 +13,6 @@ import orangeIcon from "../../assets/map/marker-icon-orange.png"
 import orangeIcon2x from "../../assets/map/marker-icon-2x-orange.png"
 import blueIcon from "../../assets/map/marker-icon-blue.png"
 import blueIcon2x from "../../assets/map/marker-icon-2x-blue.png"
-import { hasConsent, setConsent, usePrivacyState } from "../../services/consent"
-import { mediaUrl } from "../../services/externalMedia"
 
 // Marker images are bundled with the site (Leaflet's own, and the coloured ones from
 // pointhi/leaflet-color-markers, BSD-2-Clause: see src/assets/map), not loaded from a CDN.
@@ -52,7 +48,6 @@ function saveGeocacheToStorage() {
 async function geocode(city, state) {
   const key = `${city},${state}`
   if (geocodeCache[key]) return geocodeCache[key]
-  if (!hasConsent("maps")) return null
   try {
     const q = encodeURIComponent(`${city}, ${state}, United States`)
     const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1&countrycodes=us`, {
@@ -111,8 +106,8 @@ function ShelterCard({ shelter, navigate }) {
       onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none" }}
     >
       <div style={{ height: "160px", background: "linear-gradient(135deg, #fdf6ef 0%, #f0ebe5 100%)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
-        {mediaUrl(shelter.logo_url)
-          ? <img src={mediaUrl(shelter.logo_url)} alt={shelter.name} style={{ maxHeight: "110px", maxWidth: "80%", objectFit: "contain" }} />
+        {shelter.logo_url
+          ? <img src={shelter.logo_url} alt={shelter.name} style={{ maxHeight: "110px", maxWidth: "80%", objectFit: "contain" }} />
           : <div style={{ width: "72px", height: "72px", borderRadius: "50%", background: "#a8662b", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", fontWeight: "800", color: "white" }}>{initials}</div>
         }
         {shelter.is_active === 0 && (
@@ -164,8 +159,6 @@ export default function Shelters() {
   const [radius, setRadius] = useState(50)
   const [page, setPage] = useState(1)
   const { getShelters } = useDataCache()
-  usePrivacyState() // re-render when the visitor allows the map
-  const mapAllowed = hasConsent("maps")
 
   const onMountLoad = useEffectEvent(() => loadShelters());
   useEffect(() => { onMountLoad() }, [])
@@ -183,7 +176,7 @@ export default function Shelters() {
   }
 
   useEffect(() => {
-    if (viewMode !== "map" || !mapAllowed || shelters.length === 0) return
+    if (viewMode !== "map" || shelters.length === 0) return
     setGeocoding(true)
     setGeoShelters([])
     let cancelled = false
@@ -193,11 +186,8 @@ export default function Shelters() {
         if (cancelled) break
         const s = shelters[i]
         const cacheKey = `${s.city},${s.state || ""}`
-        const stored = s.latitude != null && s.longitude != null && s.latitude !== "" && s.longitude !== ""
-          ? { lat: parseFloat(s.latitude), lng: parseFloat(s.longitude) } : null
-        const hasStored = stored && Number.isFinite(stored.lat) && Number.isFinite(stored.lng)
-        const isCached = hasStored || !!geocodeCache[cacheKey]
-        const coords = hasStored ? stored : s.city ? await geocode(s.city, s.state || "") : null
+        const isCached = !!geocodeCache[cacheKey]
+        const coords = s.city ? await geocode(s.city, s.state || "") : null
         if (coords) {
           accumulated.push({ ...s, coords })
           if (!cancelled) setGeoShelters([...accumulated])
@@ -210,7 +200,7 @@ export default function Shelters() {
       if (!cancelled) setGeocoding(false)
     })()
     return () => { cancelled = true }
-  }, [viewMode, shelters, mapAllowed])
+  }, [viewMode, shelters])
 
   function useMyLocation() {
     if (!navigator.geolocation) return
@@ -339,13 +329,6 @@ export default function Shelters() {
               {geoShelters.length > 0 ? `Placed ${geoShelters.length} of ${shelters.length} shelters…` : "Locating shelters…"}
             </div>
           )}
-          {!mapAllowed ? (
-            <div className="s-click-to-load">
-              <Map size={32} strokeWidth={1.5} aria-hidden="true" />
-              <p>The map is provided by OpenStreetMap. Loading it sends your IP address and browser details to OpenStreetMap's servers.</p>
-              <button type="button" className="btn btn-primary" onClick={() => setConsent({ maps: true })}>Load map</button>
-            </div>
-          ) : (
           <MapContainer center={[mapLat, mapLng]} zoom={mapZoom} style={{ width: "100%", height: "100%" }}>
             <RecenterMap lat={mapLat} lng={mapLng} zoom={mapZoom} />
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors' />
@@ -367,7 +350,6 @@ export default function Shelters() {
               </Marker>
             ))}
           </MapContainer>
-          )}
         </div>
       )}
 

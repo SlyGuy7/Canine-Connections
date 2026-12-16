@@ -231,19 +231,6 @@ final class FrontendWorker
         return ['success' => false, 'error' => $error];
     }
 
-    public const MINIMUM_AGE = 13;
-
-    // Whole years since a YYYY-MM-DD date of birth; null if the date is invalid or in the future.
-    public static function ageFrom(string $dateOfBirth, ?\DateTimeImmutable $today = null): ?int
-    {
-        $birth = \DateTimeImmutable::createFromFormat('!Y-m-d', $dateOfBirth);
-        if ($birth === false || $birth->format('Y-m-d') !== $dateOfBirth) return null;
-        $today ??= new \DateTimeImmutable('today');
-        if ($birth > $today) return null;
-        $age = $birth->diff($today)->y;
-        return $age < 130 ? $age : null;
-    }
-
     // ── Authentication ──────────────────────────────────────────────────────
 
     // Validates input, hashes the password, encrypts personal fields and creates the account.
@@ -253,10 +240,6 @@ final class FrontendWorker
             if (empty($data['email']) || empty($data['password'])) return self::fail('email and password are required');
             if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) return self::fail('Please enter a valid email address');
             if (strlen((string)$data['password']) < 8) return self::fail('Password must be at least 8 characters');
-            // COPPA: the site is not for children under 13. The date of birth is checked, not stored.
-            $age = self::ageFrom((string)($data['date_of_birth'] ?? ''));
-            if ($age === null) return self::fail('Please enter a valid date of birth');
-            if ($age < self::MINIMUM_AGE) return self::fail("Sorry, we can't create an account for you.");
 
             $firstName = (string)($data['firstName'] ?? $data['first_name'] ?? '');
             $lastName  = (string)($data['lastName']  ?? $data['last_name']  ?? '');
@@ -316,10 +299,6 @@ final class FrontendWorker
                     return ['success' => false, 'error' => 'Locked out for 1 hour.', 'locked_until' => time() + LoginThrottle::WINDOW];
                 }
                 return self::fail("Invalid email or password. {$remaining} attempt" . ($remaining === 1 ? '' : 's') . ' remaining.');
-            }
-            // Accounts closed under the repeat-infringer policy (see the /copyright page).
-            if (!empty($user['is_banned'])) {
-                return self::fail('This account has been closed. Contact us if you think this is a mistake.');
             }
             if (isset($user['email_verified']) && (int)$user['email_verified'] === 0) {
                 return self::fail('Please verify your email before logging in. Check your inbox for the verification link.');
@@ -761,19 +740,17 @@ final class FrontendWorker
         $this->relay($msg, $corrId, 'bridge.stories.approve', ['story_id' => $data['story_id'], 'approved_by' => $data['approved_by']], 'response.stories.approve', 'Could not approve story');
     }
 
-    // Takes a story down (admin only). reason "copyright" is a DMCA takedown: it counts a strike
-    // against the author, and repeat infringers' accounts are closed (see QueryHandler::storiesRemove).
+    // Takes a story off the site (admin only).
     public function handleStoriesRemove(array $data, $msg, ?string $corrId): void
     {
         if (empty($data['story_id'])) {
             $this->reject($msg, $corrId, 'response.stories.remove', 'story_id is required');
             return;
         }
-        $reason = ($data['reason'] ?? '') === 'copyright' ? 'copyright' : 'other';
-        $this->relay($msg, $corrId, 'bridge.stories.remove', ['story_id' => $data['story_id'], 'reason' => $reason], 'response.stories.remove', 'Could not remove story');
+        $this->relay($msg, $corrId, 'bridge.stories.remove', ['story_id' => $data['story_id']], 'response.stories.remove', 'Could not remove story');
     }
 
-    // Puts a removed story back, e.g. after a valid DMCA counter-notice (admin only).
+    // Puts a removed story back on the site (admin only).
     public function handleStoriesRestore(array $data, $msg, ?string $corrId): void
     {
         if (empty($data['story_id'])) {

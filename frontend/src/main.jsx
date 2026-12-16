@@ -2,8 +2,7 @@
 import React, { Suspense, lazy } from "react"
 import ReactDOM from "react-dom/client"
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom"
-// Fonts are bundled with the site instead of loaded from Google Fonts, so visitors'
-// browsers don't contact Google (GDPR).
+// Fonts are bundled with the site instead of loaded from Google Fonts.
 import "@fontsource-variable/fraunces/opsz.css"
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css"
 import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css"
@@ -14,8 +13,6 @@ import AdminGuard from "./components/admin/AdminGuard.jsx"
 import Layout from "./components/Layout.jsx"
 import { ToastProvider } from "./context/ToastContext"
 import { DataCacheProvider } from "./context/DataCacheContext"
-import ConsentBanner from "./components/ConsentBanner.jsx"
-import { usePrivacyState } from "./services/consent"
 
 // Every page is lazy-loaded so the browser only downloads the code for the page the user visits,
 // keeping the initial bundle small and the first load fast.
@@ -47,7 +44,6 @@ const Faq             = lazy(() => import("./pages/info/Faq.jsx"))
 const Contact         = lazy(() => import("./pages/info/Contact.jsx"))
 const Privacy         = lazy(() => import("./pages/info/Legal.jsx").then(m => ({ default: m.Privacy })))
 const Terms           = lazy(() => import("./pages/info/Legal.jsx").then(m => ({ default: m.Terms })))
-const Copyright       = lazy(() => import("./pages/info/Legal.jsx").then(m => ({ default: m.Copyright })))
 const AdminDashboard  = lazy(() => import("./pages/admin/AdminDashboard.jsx"))
 const AdminUsers      = lazy(() => import("./pages/admin/AdminUsers.jsx"))
 const AdminApplications = lazy(() => import("./pages/admin/AdminApplications.jsx"))
@@ -72,7 +68,6 @@ const router = createBrowserRouter([
   { path: "/contact",        element: <Contact /> },
   { path: "/privacy",        element: <Privacy /> },
   { path: "/terms",          element: <Terms /> },
-  { path: "/copyright",      element: <Copyright /> },
   { path: "/admin",          element: <AdminLogin /> },
   { path: "/verify-email",   element: <VerifyEmail /> },
   { path: "/reset-password", element: <ResetPassword /> },
@@ -105,24 +100,12 @@ const router = createBrowserRouter([
   { path: "*",          element: <Navigate to="/landing" replace /> },
 ], { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" })
 
-// Pages are rebuilt when the visitor changes their choice about external photos, so photos
-// they just allowed (or refused) appear (or disappear) straight away.
-function App() {
-  const { consent } = usePrivacyState()
-  return (
-    <>
-      <Suspense fallback={<PageLoader />}>
-        <RouterProvider key={String(consent?.media === true)} router={router} />
-      </Suspense>
-      <ConsentBanner />
-    </>
-  )
-}
-
 ReactDOM.createRoot(document.getElementById("root")).render(
   <ToastProvider>
     <DataCacheProvider>
-      <App />
+      <Suspense fallback={<PageLoader />}>
+        <RouterProvider router={router} />
+      </Suspense>
     </DataCacheProvider>
   </ToastProvider>
 )

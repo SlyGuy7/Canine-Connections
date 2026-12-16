@@ -63,7 +63,7 @@ final class QueryHandlerTest extends DatabaseTestCase
             ['db.notifications.read', ['user_id' => $user]],
             ['db.stories.list', ['include_pending' => true]],
             ['db.stories.approve', ['story_id' => $story, 'approved_by' => $admin]],
-            ['db.stories.remove', ['story_id' => $story, 'reason' => 'copyright']],
+            ['db.stories.remove', ['story_id' => $story]],
             ['db.stories.restore', ['story_id' => $story]],
             ['db.badges.list', []],
             ['db.badges.mine', ['user_id' => $user]],
@@ -98,28 +98,16 @@ final class QueryHandlerTest extends DatabaseTestCase
         $this->assertSame([], array_values(array_diff(QueryHandler::queues(), $covered)), 'Queues missing from this test');
     }
 
-    public function testRepeatCopyrightInfringersAreClosedAndHidden(): void
+    public function testRemovedStoriesAreHiddenUntilRestored(): void
     {
-        $user = $this->user('infringer@example.com');
-        $stories = [];
-        for ($i = 0; $i < QueryHandler::REPEAT_INFRINGER_STRIKES + 1; $i++) {
-            $stories[] = $this->ok('db.stories.submit', ['user_id' => $user, 'title' => "Story {$i}", 'story' => 'Text'])['story_id'];
-        }
-        foreach ($stories as $story) $this->ok('db.stories.approve', ['story_id' => $story]);
+        $story = $this->ok('db.stories.submit', ['user_id' => $this->user('author@example.com'), 'title' => 'Home', 'story' => 'Happy'])['story_id'];
+        $this->ok('db.stories.approve', ['story_id' => $story]);
 
-        // A removal for another reason is not a strike; a restored takedown is withdrawn.
-        $this->ok('db.stories.remove', ['story_id' => $stories[0], 'reason' => 'other']);
-        $this->ok('db.stories.remove', ['story_id' => $stories[1], 'reason' => 'copyright']);
-        $this->ok('db.stories.restore', ['story_id' => $stories[1]]);
-        $this->assertEquals([0, 0], $this->db()->query("SELECT copyright_strikes, is_banned FROM users WHERE user_id = {$user}")->fetch_row());
-
-        for ($i = 1; $i <= QueryHandler::REPEAT_INFRINGER_STRIKES; $i++) {
-            $result = $this->ok('db.stories.remove', ['story_id' => $stories[$i], 'reason' => 'copyright']);
-        }
-        $this->assertTrue($result['banned']);
+        $this->ok('db.stories.remove', ['story_id' => $story]);
         $this->assertSame([], $this->ok('db.stories.list', [])['stories']);
-        $this->assertEquals(1, $this->ok('db.auth.login', ['email' => 'infringer@example.com'])['user']['is_banned']);
-        $this->assertFalse($this->call('db.stories.submit', ['user_id' => $user, 'title' => 'Again', 'story' => 'Text'])['success']);
+
+        $this->ok('db.stories.restore', ['story_id' => $story]);
+        $this->assertCount(1, $this->ok('db.stories.list', [])['stories']);
     }
 
     public function testApplicationKeepsHouseholdAnswers(): void

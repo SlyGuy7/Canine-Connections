@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useRef, useEffectEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { sendMessage } from "../../services/messaging";
-import { mediaUrl } from "../../services/externalMedia";
 import { useToast } from "../../context/toast";
 import confetti from "canvas-confetti";
 import { Dog } from "lucide-react"
@@ -167,11 +166,11 @@ export default function ApplicationForm() {
 
   if (!targetDog) return null;
 
-  const photos = (targetDog.photos
+  const photos = targetDog.photos
     ? (Array.isArray(targetDog.photos)
-        ? targetDog.photos.map(p => p.photo_url)
-        : targetDog.photos.split(",").map(p => p.trim()))
-    : []).map(mediaUrl).filter(Boolean);
+        ? targetDog.photos.map(p => p.photo_url).filter(Boolean)
+        : targetDog.photos.split(",").map(p => p.trim()).filter(Boolean))
+    : [];
 
   const profileFilled = Object.values(profileToFormDefaults()).some(v => v && v !== "No" && v !== "Single Family Home" && v !== "No yard");
 

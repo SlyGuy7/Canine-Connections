@@ -4,7 +4,6 @@
 // It is never included in a normal build (see messaging.js).
 
 import { isAdminPath } from "./auth";
-import { MINIMUM_AGE, ageFrom } from "../utils/age";
 
 const PHOTO = "https://images.dog.ceo/breeds";
 
@@ -160,12 +159,7 @@ function quizSubmit({ answers = {} }) {
 
 const handlers = {
   "request.auth.login": login,
-  "request.auth.register": ({ email, firstName, lastName, date_of_birth }) => {
-    const age = ageFrom(date_of_birth);
-    if (age === null) return { success: false, error: "Please enter a valid date of birth" };
-    if (age < MINIMUM_AGE) return { success: false, error: "Sorry, we can't create an account for you." };
-    return ok({ user_id: ++seq, email, first_name: firstName, last_name: lastName, role: "adopter" });
-  },
+  "request.auth.register": ({ email, firstName, lastName }) => ok({ user_id: ++seq, email, first_name: firstName, last_name: lastName, role: "adopter" }),
   "request.auth.verify": () => ok(),
   "request.auth.forgotPassword": () => ok(),
   "request.auth.setNewPassword": () => ok(),
@@ -210,8 +204,8 @@ const handlers = {
   "request.resources.list": () => ok({ resources: RESOURCES }),
   "request.stories.list": ({ limit = 10 }) => ok({ stories: state.stories.filter(s => s.status === "approved" || isAdminPath()).slice(0, limit) }),
   "request.stories.approve": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "approved"; return ok(); },
-  "request.stories.remove": ({ story_id, reason }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) Object.assign(s, { status: "removed", removal_reason: reason === "copyright" ? "copyright" : "other" }); return ok({ banned: false }); },
-  "request.stories.restore": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) Object.assign(s, { status: "approved", removal_reason: null }); return ok(); },
+  "request.stories.remove": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "rejected"; return ok(); },
+  "request.stories.restore": ({ story_id }) => { const s = state.stories.find(x => x.story_id === story_id); if (s) s.status = "approved"; return ok(); },
 
   "request.chat.sessions": () => ok({ sessions: state.chats.map(c => {
     const shelter = SHELTERS.find(s => s.shelter_id === c.shelter_id);

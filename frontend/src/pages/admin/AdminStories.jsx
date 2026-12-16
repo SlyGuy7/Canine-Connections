@@ -1,6 +1,5 @@
-// Moderation queue for user-submitted success stories. Admins can also take a story down,
-// including as a copyright (DMCA) takedown, which counts a strike against the author:
-// repeat infringers' accounts are closed by the database worker (see the /copyright page).
+// Moderation queue for user-submitted success stories. Admins can also take a published
+// story down (stored as status 'rejected') and put it back.
 import React, { useEffect, useState } from "react"
 import { sendMessage } from "../../services/messaging"
 import { useToast } from "../../context/toast"
@@ -60,20 +59,12 @@ export default function AdminStories() {
     } finally { setProcessing(null) }
   }
 
-  const handleRemove = async (storyId, reason) => {
-    if (reason === 'copyright' && !window.confirm(
-      "Remove this story because of a copyright notice?\n\nThis counts a strike against the author. Accounts with repeated strikes are closed.")) return
+  const handleRemove = async (storyId) => {
     setProcessing(storyId + 'remove')
     try {
-      const result = await sendMessage("request.stories.remove", { story_id: storyId, reason })
+      const result = await sendMessage("request.stories.remove", { story_id: storyId })
       if (result?.success) {
-        if (result.banned) {
-          addToast("Story removed. The author has repeated copyright strikes, so their account was closed and their other stories removed.", "success")
-          await loadStories()
-        } else {
-          setStories(prev => prev.map(s => s.story_id === storyId ? { ...s, status: 'removed', removal_reason: reason } : s))
-          addToast("Story removed.", "success")
-        }
+        setStories(prev => prev.map(s => s.story_id === storyId ? { ...s, status: 'rejected' } : s))
       } else {
         addToast(result?.error || "Something went wrong. Please try again.", "error")
       }
@@ -82,13 +73,12 @@ export default function AdminStories() {
     } finally { setProcessing(null) }
   }
 
-  // Used when a counter-notice is valid and the waiting period has passed.
   const handleRestore = async (storyId) => {
     setProcessing(storyId + 'restore')
     try {
       const result = await sendMessage("request.stories.restore", { story_id: storyId })
       if (result?.success) {
-        setStories(prev => prev.map(s => s.story_id === storyId ? { ...s, status: 'approved', removal_reason: null } : s))
+        setStories(prev => prev.map(s => s.story_id === storyId ? { ...s, status: 'approved' } : s))
       } else {
         addToast(result?.error || "Something went wrong. Please try again.", "error")
       }
@@ -99,9 +89,9 @@ export default function AdminStories() {
 
   const toggleExpand = (id) => setExpanded(prev => ({ ...prev, [id]: !prev[id] }))
 
-  const pending  = stories.filter(s => !['approved', 'removed'].includes(s.status || ''))
+  const pending  = stories.filter(s => !['approved', 'rejected'].includes(s.status || ''))
   const approved = stories.filter(s => s.status === 'approved')
-  const removed  = stories.filter(s => s.status === 'removed')
+  const removed  = stories.filter(s => s.status === 'rejected')
 
   const StoryCard = ({ story, showApprove }) => {
     const isExpanded = expanded[story.story_id]
@@ -119,12 +109,10 @@ export default function AdminStories() {
           <span style={{
             flexShrink: 0,
             background: story.status === 'approved' ? '#052e16' : '#1c1917',
-            color:      story.status === 'approved' ? '#4ade80' : story.status === 'removed' ? A.muted : '#fbbf24',
+            color:      story.status === 'approved' ? '#4ade80' : story.status === 'rejected' ? A.muted : '#fbbf24',
             padding:'3px 10px', borderRadius:'20px', fontSize:'11px', fontWeight:'600',
           }}>
-            {story.status === 'approved' ? 'Published' : story.status === 'removed'
-              ? `Removed${story.removal_reason === 'copyright' ? ' (copyright)' : story.removal_reason === 'account_closed' ? ' (account closed)' : ''}`
-              : 'Pending'}
+            {story.status === 'approved' ? 'Published' : story.status === 'rejected' ? 'Removed' : 'Pending'}
           </span>
         </div>
 
@@ -150,19 +138,14 @@ export default function AdminStories() {
               {processing === story.story_id + 'approve' ? 'Publishing…' : 'Approve & Publish'}
             </button>
         )}
-        {story.status === 'removed' ? (
+        {story.status === 'rejected' ? (
           <button disabled={!!processing} onClick={() => handleRestore(story.story_id)} style={secondaryButton}>
             {processing === story.story_id + 'restore' ? 'Restoring…' : 'Restore'}
           </button>
         ) : (
-          <>
-            <button disabled={!!processing} onClick={() => handleRemove(story.story_id, 'other')} style={secondaryButton}>
-              {processing === story.story_id + 'remove' ? 'Removing…' : 'Remove'}
-            </button>
-            <button disabled={!!processing} onClick={() => handleRemove(story.story_id, 'copyright')} style={secondaryButton}>
-              Copyright takedown
-            </button>
-          </>
+          <button disabled={!!processing} onClick={() => handleRemove(story.story_id)} style={secondaryButton}>
+            {processing === story.story_id + 'remove' ? 'Removing…' : 'Remove'}
+          </button>
         )}
         </div>
       </div>

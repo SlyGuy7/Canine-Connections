@@ -2,7 +2,6 @@
 import React, { useEffect, useMemo, useRef, useState, useEffectEvent } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { sendMessage } from "../../services/messaging"
-import { mediaUrl } from "../../services/externalMedia"
 import { useDataCache } from "../../context/dataCache"
 import { Circle, CircleCheck, Dog } from "lucide-react"
 import { ageText, formatEnum } from "../../utils/format"
@@ -145,7 +144,7 @@ export default function Dashboard() {
   }
 
   const featuredPhoto = featuredDog?.photos
-    ? mediaUrl(Array.isArray(featuredDog.photos) ? featuredDog.photos[0] : featuredDog.photos.split(",")[0])
+    ? (Array.isArray(featuredDog.photos) ? featuredDog.photos[0] : featuredDog.photos.split(",")[0])
     : null
 
   const doneCount = nextSteps.filter(s => s.done).length
@@ -236,7 +235,7 @@ export default function Dashboard() {
             </div>
             <div className="app-dogs">
               {matchedDogs.map(dog => {
-                const photo = dog.photos ? mediaUrl(Array.isArray(dog.photos) ? dog.photos[0] : dog.photos.split(",")[0].trim()) : null
+                const photo = dog.photos ? (Array.isArray(dog.photos) ? dog.photos[0] : dog.photos.split(",")[0].trim()) : null
                 return (
                   <Link key={dog.dog_id} className="app-card app-dog" to={`/dogs/${dog.dog_id}`}>
                     {photo ? <img src={photo} alt="" /> : <span><Dog size={42} strokeWidth={1.5} /></span>}

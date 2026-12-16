@@ -58,18 +58,6 @@ export default defineConfig({
         ws: true,
         changeOrigin: true
       },
-      // Dog photos from the importers' image hosts, fetched through our server like in production
-      // (see src/services/externalMedia.js and docker/nginx.conf).
-      ...Object.fromEntries([
-        ["rescuegroups", "https://cdn.rescuegroups.org"],
-        ["thedogapi", "https://cdn2.thedogapi.com"],
-        ["dogceo", "https://images.dog.ceo"],
-      ].map(([alias, target]) => [`/media/${alias}`, {
-        target,
-        changeOrigin: true,
-        rewrite: (path) => path.replace(`/media/${alias}`, ""),
-        headers: { cookie: "", referer: "" },
-      }])),
       // Proxies the client-IP lookup endpoint used by the login page for audit logging.
       "/client-ip": {
         target: "http://100.99.21.39",
