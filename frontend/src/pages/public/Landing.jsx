@@ -7,15 +7,12 @@ import PublicLayout from "../../site/PublicLayout"
 import DogCard, { DogCardSkeleton } from "../../site/DogCard"
 import { useAuthModal } from "../../site/authModal"
 import { useSavedDogs } from "../../site/useSavedDogs"
-import { PHOTOS, STEPS } from "../../site/content"
+import { PHOTOS, PHOTO_SRCSET, STEPS } from "../../site/content"
 import { useDataCache } from "../../context/dataCache"
 import { sendMessage } from "../../services/messaging"
 import { hasUserSession } from "../../services/auth"
 
 const FEATURED_COUNT = 5 // one large card and four small ones fill the grid exactly
-
-// Unsplash serves any width; let the browser pick (smaller files on phones).
-const srcSet = (url) => [640, 960, 1400].map(w => `${url.replace(/([?&])w=\d+/, `$1w=${w}`)} ${w}w`).join(", ")
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
@@ -118,7 +115,7 @@ function HomeContent() {
             </p>
           </div>
 
-          <img className="s-hero__photo" src={PHOTOS.hero} srcSet={srcSet(PHOTOS.hero)} sizes="(max-width: 960px) 100vw, 560px" alt="A corgi and a terrier running down a trail at sunset" fetchPriority="high" />
+          <img className="s-hero__photo" src={PHOTOS.hero} srcSet={PHOTO_SRCSET.hero} sizes="(max-width: 960px) 100vw, 560px" alt="A corgi and a terrier running down a trail at sunset" fetchPriority="high" />
         </div>
       </section>
 
@@ -141,7 +138,7 @@ function HomeContent() {
 
       <section className="s-band">
         <div className="s-container s-band__grid">
-          <img className="s-band__photo" src={PHOTOS.quiz} srcSet={srcSet(PHOTOS.quiz)} sizes="(max-width: 860px) 100vw, 45vw" alt="An Australian Shepherd looking at the camera on a beach" loading="lazy" />
+          <img className="s-band__photo" src={PHOTOS.quiz} srcSet={PHOTO_SRCSET.quiz} sizes="(max-width: 860px) 100vw, 45vw" alt="An Australian Shepherd looking at the camera on a beach" loading="lazy" />
           <div>
             <h2 className="s-h2">Not sure what you want yet?</h2>
             <p className="s-band__text">

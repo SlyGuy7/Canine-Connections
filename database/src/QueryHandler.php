@@ -54,6 +54,8 @@ final class QueryHandler
         'db.stories.list'             => 'storiesList',
         'db.stories.submit'           => 'storiesSubmit',
         'db.stories.approve'          => 'storiesApprove',
+        'db.stories.remove'           => 'storiesRemove',
+        'db.stories.restore'          => 'storiesRestore',
         'db.badges.list'              => 'badgesList',
         'db.badges.mine'              => 'badgesMine',
         'db.chat.start'               => 'chatStart',
@@ -143,7 +145,7 @@ final class QueryHandler
     {
         if (!isset($d['email'])) return $this->fail('Missing email');
         $user = $this->one(
-            'SELECT user_id, email, password_hash, role, first_name, last_name, phone, address, email_verified, login_notifications
+            'SELECT user_id, email, password_hash, role, first_name, last_name, phone, address, email_verified, login_notifications, is_banned
              FROM users WHERE email = ? LIMIT 1',
             [$d['email']]
         );
@@ -559,6 +561,9 @@ final class QueryHandler
     private function storiesSubmit(array $d): array
     {
         if (!isset($d['user_id'])) return $this->fail('Missing user_id');
+        if ($this->one('SELECT user_id FROM users WHERE user_id = ? AND is_banned = 1 LIMIT 1', [(int)$d['user_id']])) {
+            return $this->fail('This account has been closed.');
+        }
         $id = $this->insert(
             "INSERT INTO success_stories (user_id, dog_id, title, story, photo_url, status, created_at) VALUES (?, ?, ?, ?, ?, 'pending', NOW())",
             [(int)$d['user_id'], isset($d['dog_id']) ? (int)$d['dog_id'] : null, $d['title'] ?? '', $d['story'] ?? '', $d['photo_url'] ?? '']
@@ -573,6 +578,58 @@ final class QueryHandler
             "UPDATE success_stories SET status = 'approved', approved_by = ? WHERE story_id = ?",
             [isset($d['approved_by']) ? (int)$d['approved_by'] : null, (int)$d['story_id']]
         );
+        return ['success' => true];
+    }
+
+    // Copyright takedowns that close an account (repeat-infringer policy, 17 U.S.C. 512(i);
+    // stated on the /copyright page in the frontend).
+    public const REPEAT_INFRINGER_STRIKES = 3;
+
+    // Takes a story off the site. A copyright takedown also counts a strike against its author;
+    // at REPEAT_INFRINGER_STRIKES the account is closed and all of its stories are taken down.
+    private function storiesRemove(array $d): array
+    {
+        if (!isset($d['story_id'])) return $this->fail('Missing story_id');
+        $story = $this->one('SELECT story_id, user_id, status FROM success_stories WHERE story_id = ? LIMIT 1', [(int)$d['story_id']]);
+        if (!$story) return $this->fail('Story not found');
+        if ($story['status'] === 'removed') return ['success' => true, 'strikes' => null, 'banned' => false];
+
+        $copyright = ($d['reason'] ?? '') === 'copyright';
+        $userId = (int)$story['user_id'];
+        $strikes = null;
+        $banned = false;
+        $this->transaction(function () use ($story, $copyright, $userId, &$strikes, &$banned) {
+            $this->exec("UPDATE success_stories SET status = 'removed', removal_reason = ? WHERE story_id = ?",
+                [$copyright ? 'copyright' : 'other', (int)$story['story_id']]);
+            if (!$copyright) return;
+
+            $this->exec('UPDATE users SET copyright_strikes = copyright_strikes + 1 WHERE user_id = ?', [$userId]);
+            $strikes = (int)($this->one('SELECT copyright_strikes FROM users WHERE user_id = ?', [$userId])['copyright_strikes'] ?? 0);
+            if ($strikes >= self::REPEAT_INFRINGER_STRIKES) {
+                $banned = true;
+                $this->exec('UPDATE users SET is_banned = 1 WHERE user_id = ?', [$userId]);
+                $this->exec("UPDATE success_stories SET status = 'removed', removal_reason = 'account_closed'
+                             WHERE user_id = ? AND status <> 'removed'", [$userId]);
+            }
+        });
+        return ['success' => true, 'strikes' => $strikes, 'banned' => $banned];
+    }
+
+    // Puts a removed story back (e.g. after a valid counter-notice) and withdraws its strike.
+    // A closed account stays closed; reopen it in the database if that is the right call.
+    private function storiesRestore(array $d): array
+    {
+        if (!isset($d['story_id'])) return $this->fail('Missing story_id');
+        $story = $this->one('SELECT story_id, user_id, status, removal_reason FROM success_stories WHERE story_id = ? LIMIT 1', [(int)$d['story_id']]);
+        if (!$story) return $this->fail('Story not found');
+        if ($story['status'] !== 'removed') return $this->fail('Story is not removed');
+
+        $this->transaction(function () use ($story) {
+            $this->exec("UPDATE success_stories SET status = 'approved', removal_reason = NULL WHERE story_id = ?", [(int)$story['story_id']]);
+            if ($story['removal_reason'] === 'copyright') {
+                $this->exec('UPDATE users SET copyright_strikes = GREATEST(copyright_strikes - 1, 0) WHERE user_id = ?', [(int)$story['user_id']]);
+            }
+        });
         return ['success' => true];
     }
 

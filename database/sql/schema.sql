@@ -527,6 +527,8 @@ ALTER TABLE `users`
   ADD COLUMN `email_verified` tinyint(1) NOT NULL DEFAULT 0,
   ADD COLUMN `verification_token` varchar(64) DEFAULT NULL,
   ADD COLUMN `login_notifications` tinyint(1) NOT NULL DEFAULT 0,
+  ADD COLUMN `copyright_strikes` int NOT NULL DEFAULT 0,
+  ADD COLUMN `is_banned` tinyint(1) NOT NULL DEFAULT 0,
   ADD KEY `idx_verification_token` (`verification_token`);
 
 ALTER TABLE `adoption_applications`
@@ -568,7 +570,8 @@ ALTER TABLE `post_adoption_logs`
 
 ALTER TABLE `success_stories`
   RENAME COLUMN `content` TO `story`,
-  ADD COLUMN `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending';
+  ADD COLUMN `status` enum('pending','approved','rejected','removed') NOT NULL DEFAULT 'pending',
+  ADD COLUMN `removal_reason` enum('copyright','other','account_closed') DEFAULT NULL;
 
 ALTER TABLE `virtual_foster`
   MODIFY `status` enum('active','paused','ended','cancelled') DEFAULT 'active';

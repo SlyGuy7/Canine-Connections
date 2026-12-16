@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useRef, useEffectEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { sendMessage } from "../../services/messaging";
+import { mediaUrl } from "../../services/externalMedia";
 import { useDataCache } from "../../context/dataCache";
 import { useToast } from "../../context/toast";
 import { Dog, Search } from "lucide-react";
@@ -201,8 +202,8 @@ export default function BrowseDogs() {
             {recentlyViewed.slice(0, 6).map(d => (
               <li key={d.dog_id}>
                 <a href={`/dogs/${d.dog_id}`} onClick={e => { e.preventDefault(); navigate(`/dogs/${d.dog_id}`); }}>
-                  {d.photo
-                    ? <img src={d.photo} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />
+                  {mediaUrl(d.photo)
+                    ? <img src={mediaUrl(d.photo)} alt="" loading="lazy" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />
                     : <span className="s-recent__ph"><Dog size={22} strokeWidth={1.5} aria-hidden="true" /></span>}
                   <span>{d.name}</span>
                 </a>

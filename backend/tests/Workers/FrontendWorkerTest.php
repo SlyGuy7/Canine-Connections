@@ -217,6 +217,7 @@ final class FrontendWorkerTest extends TestCase
 
         $reply = $this->bus->deliver('request.auth.register', [
             'email' => 'new@example.com', 'password' => 'long-enough', 'firstName' => '<b>Eve</b>', 'app_url' => 'https://evil.example',
+            'date_of_birth' => '1990-05-01',
         ]);
 
         $this->assertTrue($reply['success']);
@@ -228,6 +229,36 @@ final class FrontendWorkerTest extends TestCase
         $this->assertStringContainsString('https://canineconnections.org/verify-email?token=abc123', $body);
         $this->assertStringContainsString('&lt;b&gt;Eve&lt;/b&gt;', $body);
         $this->assertStringNotContainsString('<b>Eve</b>', $body);
+    }
+
+    public function testChildrenUnder13AndMissingBirthDatesAreRejected(): void
+    {
+        $under13 = (new \DateTimeImmutable('today'))->modify('-12 years')->format('Y-m-d');
+        foreach ([$under13, '', '2013-02-30', '2999-01-01'] as $dob) {
+            $reply = $this->bus->deliver('request.auth.register', ['email' => 'kid@example.com', 'password' => 'long-enough', 'date_of_birth' => $dob]);
+            $this->assertFalse($reply['success'], "date of birth '{$dob}'");
+        }
+        $this->assertSame([], $this->bus->requestsTo('bridge.auth.register'));
+    }
+
+    public function testAgeTurnsOverOnTheBirthday(): void
+    {
+        $today = new \DateTimeImmutable('2026-12-16');
+        $this->assertSame(13, FrontendWorker::ageFrom('2013-12-16', $today));
+        $this->assertSame(12, FrontendWorker::ageFrom('2013-12-17', $today));
+    }
+
+    public function testBannedAccountsCannotLogIn(): void
+    {
+        $this->bus->respondTo('bridge.auth.login', fn () => ['success' => true, 'user' => [
+            'user_id' => 6, 'email' => 'banned@example.com', 'password_hash' => $this->passwordHash,
+            'role' => 'adopter', 'email_verified' => 1, 'is_banned' => 1,
+        ]]);
+
+        $reply = $this->login('banned@example.com', 'correct-horse');
+
+        $this->assertFalse($reply['success']);
+        $this->assertArrayNotHasKey('token', $reply);
     }
 
     public function testShortPasswordsAreRejected(): void

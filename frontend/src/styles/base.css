@@ -11,8 +11,8 @@
 /* ── Design tokens ──────────────────────────────────────────────────────────
    Light theme by default; data-theme="dark" on <html> (set in Sidebar.jsx) swaps them. */
 :root {
-  --font-sans:    "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans:    "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", Georgia, serif;
 
   --brand:        #a8662b;   /* matte amber — buttons, highlights (white text passes AA) */
   --brand-strong: #8a5526;

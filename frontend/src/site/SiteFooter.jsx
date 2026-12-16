@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import Logo from "./Logo"
 import { useAuthModal } from "./authModal"
 import { hasUserSession } from "../services/auth"
+import { openPrivacyChoices } from "../services/consent"
 
 export default function SiteFooter() {
   const { openAuth } = useAuthModal()
@@ -69,6 +70,8 @@ export default function SiteFooter() {
           <nav aria-label="Legal">
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
+            <Link to="/copyright">Copyright</Link>
+            <button type="button" className="s-footer__link" onClick={openPrivacyChoices}>Privacy choices</button>
             <Link to="/contact">Contact</Link>
           </nav>
         </div>

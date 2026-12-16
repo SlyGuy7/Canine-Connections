@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useEffectEvent } from "react"
 import { useParams, useNavigate } from "react-router-dom"
 import { sendMessage } from "../../services/messaging"
+import { mediaUrl } from "../../services/externalMedia"
 import { useDataCache } from "../../context/dataCache"
 import { Globe, House, Mail, MapPin, MessageCircle, PawPrint, Phone } from "lucide-react"
 
@@ -83,8 +84,8 @@ export default function ShelterDetails() {
 <div style={{ background: "var(--card-bg)", borderRadius: "20px", border: "1px solid var(--border)", padding: "32px", marginBottom: "32px" }}>
           <div style={{ display: "flex", gap: "24px", alignItems: "flex-start", flexWrap: "wrap" }}>
             <div style={{ width: "100px", height: "100px", background: "linear-gradient(135deg, #e8f3f1, #fdf6ef)", borderRadius: "16px", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              {shelter.logo_url ? (
-                <img src={shelter.logo_url} alt={shelter.name} style={{ maxWidth: "90px", maxHeight: "90px", objectFit: "contain", borderRadius: "12px" }} />
+              {mediaUrl(shelter.logo_url) ? (
+                <img src={mediaUrl(shelter.logo_url)} alt={shelter.name} style={{ maxWidth: "90px", maxHeight: "90px", objectFit: "contain", borderRadius: "12px" }} />
               ) : (
                 <span style={{ fontSize: "48px" }}><House size={38} strokeWidth={1.5} /></span>
               )}
@@ -154,7 +155,7 @@ export default function ShelterDetails() {
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "20px" }}>
             {dogs.slice(0, 12).map((dog) => {
-              const photoUrl = dog.photos ? dog.photos.split(",")[0] : null
+              const photoUrl = dog.photos ? mediaUrl(dog.photos.split(",")[0]) : null
               return (
                 <div
                   key={dog.dog_id}

@@ -1,4 +1,6 @@
-// Moderation queue for user-submitted success stories.
+// Moderation queue for user-submitted success stories. Admins can also take a story down,
+// including as a copyright (DMCA) takedown, which counts a strike against the author:
+// repeat infringers' accounts are closed by the database worker (see the /copyright page).
 import React, { useEffect, useState } from "react"
 import { sendMessage } from "../../services/messaging"
 import { useToast } from "../../context/toast"
@@ -13,6 +15,11 @@ const A = {
   text:   '#f0f0f0',
   muted:  '#777777',
   subtle: '#444444',
+}
+
+const secondaryButton = {
+  background:'transparent', border:'1px solid #333', borderRadius:'8px', padding:'8px 16px',
+  color:'#ddd', fontWeight:'600', fontSize:'13px', cursor:'pointer',
 }
 
 const fmt = (d) => {
@@ -53,10 +60,48 @@ export default function AdminStories() {
     } finally { setProcessing(null) }
   }
 
+  const handleRemove = async (storyId, reason) => {
+    if (reason === 'copyright' && !window.confirm(
+      "Remove this story because of a copyright notice?\n\nThis counts a strike against the author. Accounts with repeated strikes are closed.")) return
+    setProcessing(storyId + 'remove')
+    try {
+      const result = await sendMessage("request.stories.remove", { story_id: storyId, reason })
+      if (result?.success) {
+        if (result.banned) {
+          addToast("Story removed. The author has repeated copyright strikes, so their account was closed and their other stories removed.", "success")
+          await loadStories()
+        } else {
+          setStories(prev => prev.map(s => s.story_id === storyId ? { ...s, status: 'removed', removal_reason: reason } : s))
+          addToast("Story removed.", "success")
+        }
+      } else {
+        addToast(result?.error || "Something went wrong. Please try again.", "error")
+      }
+    } catch {
+      addToast("Could not reach the server. Please try again.", "error")
+    } finally { setProcessing(null) }
+  }
+
+  // Used when a counter-notice is valid and the waiting period has passed.
+  const handleRestore = async (storyId) => {
+    setProcessing(storyId + 'restore')
+    try {
+      const result = await sendMessage("request.stories.restore", { story_id: storyId })
+      if (result?.success) {
+        setStories(prev => prev.map(s => s.story_id === storyId ? { ...s, status: 'approved', removal_reason: null } : s))
+      } else {
+        addToast(result?.error || "Something went wrong. Please try again.", "error")
+      }
+    } catch {
+      addToast("Could not reach the server. Please try again.", "error")
+    } finally { setProcessing(null) }
+  }
+
   const toggleExpand = (id) => setExpanded(prev => ({ ...prev, [id]: !prev[id] }))
 
-  const pending  = stories.filter(s => (s.status || '') !== 'approved')
+  const pending  = stories.filter(s => !['approved', 'removed'].includes(s.status || ''))
   const approved = stories.filter(s => s.status === 'approved')
+  const removed  = stories.filter(s => s.status === 'removed')
 
   const StoryCard = ({ story, showApprove }) => {
     const isExpanded = expanded[story.story_id]
@@ -74,10 +119,12 @@ export default function AdminStories() {
           <span style={{
             flexShrink: 0,
             background: story.status === 'approved' ? '#052e16' : '#1c1917',
-            color:      story.status === 'approved' ? '#4ade80' : '#fbbf24',
+            color:      story.status === 'approved' ? '#4ade80' : story.status === 'removed' ? A.muted : '#fbbf24',
             padding:'3px 10px', borderRadius:'20px', fontSize:'11px', fontWeight:'600',
           }}>
-            {story.status === 'approved' ? 'Published' : 'Pending'}
+            {story.status === 'approved' ? 'Published' : story.status === 'removed'
+              ? `Removed${story.removal_reason === 'copyright' ? ' (copyright)' : story.removal_reason === 'account_closed' ? ' (account closed)' : ''}`
+              : 'Pending'}
           </span>
         </div>
 
@@ -93,8 +140,8 @@ export default function AdminStories() {
           )}
         </p>
 
+        <div style={{ display:'flex', flexWrap:'wrap', gap:'8px' }}>
         {showApprove && (
-          <div>
             <button
               disabled={!!processing}
               onClick={() => handleApprove(story.story_id)}
@@ -102,8 +149,22 @@ export default function AdminStories() {
             >
               {processing === story.story_id + 'approve' ? 'Publishing…' : 'Approve & Publish'}
             </button>
-          </div>
         )}
+        {story.status === 'removed' ? (
+          <button disabled={!!processing} onClick={() => handleRestore(story.story_id)} style={secondaryButton}>
+            {processing === story.story_id + 'restore' ? 'Restoring…' : 'Restore'}
+          </button>
+        ) : (
+          <>
+            <button disabled={!!processing} onClick={() => handleRemove(story.story_id, 'other')} style={secondaryButton}>
+              {processing === story.story_id + 'remove' ? 'Removing…' : 'Remove'}
+            </button>
+            <button disabled={!!processing} onClick={() => handleRemove(story.story_id, 'copyright')} style={secondaryButton}>
+              Copyright takedown
+            </button>
+          </>
+        )}
+        </div>
       </div>
     )
   }
@@ -156,6 +217,20 @@ export default function AdminStories() {
                 </div>
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(360px, 1fr))', gap:'10px' }}>
                   {approved.map(s => <StoryCard key={s.story_id} story={s} showApprove={false} />)}
+                </div>
+              </section>
+            )}
+
+            {removed.length > 0 && (
+              <section style={{ marginTop:'40px' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'16px' }}>
+                  <h2 style={{ margin:0, color: A.muted, fontSize:'12px', fontWeight:'700', textTransform:'uppercase', letterSpacing:'0.1em' }}>
+                    Removed
+                  </h2>
+                  <span style={{ background:'#1a1a1a', color: A.subtle, padding:'2px 8px', borderRadius:'10px', fontSize:'11px', fontWeight:'700' }}>{removed.length}</span>
+                </div>
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(360px, 1fr))', gap:'10px' }}>
+                  {removed.map(s => <StoryCard key={s.story_id} story={s} showApprove={false} />)}
                 </div>
               </section>
             )}

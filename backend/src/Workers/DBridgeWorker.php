@@ -59,6 +59,8 @@ final class DBridgeWorker
         $this->mq->registerConsumer('bridge.stories.list',        [$this, 'handleStoriesList']);
         $this->mq->registerConsumer('bridge.stories.submit',      [$this, 'handleStoriesSubmit']);
         $this->mq->registerConsumer('bridge.stories.approve',     [$this, 'handleStoriesApprove']);
+        $this->mq->registerConsumer('bridge.stories.remove',      [$this, 'handleStoriesRemove']);
+        $this->mq->registerConsumer('bridge.stories.restore',     [$this, 'handleStoriesRestore']);
         $this->mq->registerConsumer('bridge.badges.list',         [$this, 'handleBadgesList']);
         $this->mq->registerConsumer('bridge.badges.mine',         [$this, 'handleBadgesMine']);
         $this->mq->registerConsumer('bridge.enquiry.send',        [$this, 'handleEnquiry']);
@@ -396,6 +398,18 @@ final class DBridgeWorker
     {
         $replyTo = $this->getReplyTo($msg);
         $this->fork(fn() => $this->relay('bridge.stories.approve', 'db.stories.approve', $data, $corrId, $replyTo), $msg);
+    }
+
+    public function handleStoriesRemove(array $data, $msg, ?string $corrId): void
+    {
+        $replyTo = $this->getReplyTo($msg);
+        $this->fork(fn() => $this->relay('bridge.stories.remove', 'db.stories.remove', $data, $corrId, $replyTo), $msg);
+    }
+
+    public function handleStoriesRestore(array $data, $msg, ?string $corrId): void
+    {
+        $replyTo = $this->getReplyTo($msg);
+        $this->fork(fn() => $this->relay('bridge.stories.restore', 'db.stories.restore', $data, $corrId, $replyTo), $msg);
     }
 
     public function handleBadgesList(array $data, $msg, ?string $corrId): void
